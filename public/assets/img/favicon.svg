@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Desa Samudra Jaya">
+  <defs>
+    <linearGradient id="fav" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#23795a"/>
+      <stop offset="1" stop-color="#10382a"/>
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="14" fill="url(#fav)"/>
+  <circle cx="46" cy="19" r="7" fill="#e8ac52"/>
+  <path d="M5 44 20 25l9.5 11.5L36 29l23 15z" fill="#eff8f1"/>
+  <path d="M5 44h54v5H5z" fill="#9fd0b4" opacity=".9"/>
+  <path d="M8 54c5-5 9-5 14 0M27 54c5-5 9-5 14 0M45 54c4-4 7-4 11 0" fill="none" stroke="#9fd0b4" stroke-width="2" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,14 @@
+# Data dan unggahan lokal tidak boleh masuk GitHub
+data/
+uploads/
+tools/
+.env
+.env.local
+.env.*.local
+node_modules/
+.vercel/
+
+# Log dan file sementara
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,18 @@
+# Ganti desa.example.id dengan domain resmi desa.
+# Caddy akan mengurus sertifikat HTTPS (Let's Encrypt) secara otomatis.
+
+desa.example.id, www.desa.example.id {
+	encode zstd gzip
+
+	# Batasi ukuran unggahan (aplikasi membatasi 5 MB per berkas).
+	request_body {
+		max_size 10MB
+	}
+
+	reverse_proxy 127.0.0.1:3000
+
+	header {
+		# Aplikasi sudah mengirim HSTS sendiri saat mendeteksi HTTPS.
+		-Server
+	}
+}

@@ -1,0 +1,12 @@
+# Berkas yang tidak perlu diunggah ke Vercel (deploy dari CLI).
+# Saat deploy lewat GitHub, file di .gitignore juga tidak ikut terkirim.
+data/
+uploads/
+tools/
+deploy/
+.env
+.env.local
+.env.*.local
+*.log
+.vercel/
+node_modules/

@@ -1,0 +1,105 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi festival budaya dan kesenian desa">
+  <defs>
+    <linearGradient id="pbSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3a3a63"/>
+      <stop offset="0.45" stop-color="#8c5a63"/>
+      <stop offset="1" stop-color="#e0a06a"/>
+    </linearGradient>
+    <linearGradient id="pbGlow" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffd9a0" stop-opacity=".55"/>
+      <stop offset="1" stop-color="#ffd9a0" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="560" fill="url(#pbSky)"/>
+  <circle cx="400" cy="150" r="120" fill="#f7d9a2" opacity=".22"/>
+  <circle cx="400" cy="150" r="62" fill="#fbe7bd" opacity=".85"/>
+  <path d="M0 330c150-24 270 8 420-4 150-12 250 10 380-2v236H0Z" fill="#6d4a55"/>
+  <path d="M0 388c160-18 300 10 450-2 140-11 240 8 350 0v174H0Z" fill="#4d3542"/>
+
+  <g fill="#2e2333">
+    <path d="M60 388c-2-70-4-110-14-140 22 22 26 66 22 140z"/>
+    <path d="M62 248c28-18 48-20 66-16-22 12-40 20-54 24 24-4 46-2 60 4-22 6-42 8-58 10 16 2 32 8 42 16-20-2-36-2-50 0 12 6 22 14 28 24-18-6-32-12-42-18zM62 248c-26-20-46-20-66-16 22 10 38 16 52 20-24-4-46 0-60 6 22 4 42 6 58 8-16 2-30 8-40 16 20-2 36-4 50-2-12 6-22 14-28 22 16-6 30-12 40-18z"/>
+    <path d="M712 386c-2-64-4-100-14-126 20 20 24 58 20 126z"/>
+  </g>
+
+  <g>
+    <path d="M180 384h440l26 76H154z" fill="#3b2a34"/>
+    <path d="M180 384h440v14H180z" fill="#c0563b"/>
+    <path d="M196 398h408v56H196z" fill="#5c3f45"/>
+
+    <g stroke="#8f6b4a" stroke-width="8" stroke-linecap="round">
+      <path d="M236 398V300M330 398V282M470 398V282M564 398V300"/>
+    </g>
+    <path d="M180 300h440l-34-26H214z" fill="#c0563b"/>
+    <path d="M180 300h440v12H180z" fill="#8e3a25"/>
+
+    <g fill="#f2c273">
+      <circle cx="236" cy="298" r="8"/>
+      <circle cx="330" cy="282" r="8"/>
+      <circle cx="470" cy="282" r="8"/>
+      <circle cx="564" cy="298" r="8"/>
+    </g>
+
+    <g>
+      <ellipse cx="284" cy="360" rx="34" ry="9" fill="#8f6b4a"/>
+      <path d="M254 360c0-10 60-10 60 0-4 18-56 18-60 0z" fill="#c9964c"/>
+      <circle cx="284" cy="358" r="10" fill="#e8bc79"/>
+      <path d="M260 352c8-10 40-10 48 0" fill="none" stroke="#8f6b4a" stroke-width="3"/>
+    </g>
+
+    <g>
+      <circle cx="380" cy="352" r="24" fill="#c9964c"/>
+      <circle cx="380" cy="352" r="16" fill="#e8bc79"/>
+      <circle cx="380" cy="352" r="7" fill="#b4762a"/>
+    </g>
+
+    <g>
+      <circle cx="430" cy="344" r="22" fill="#c9964c"/>
+      <circle cx="430" cy="344" r="14" fill="#e8bc79"/>
+      <circle cx="430" cy="344" r="6" fill="#b4762a"/>
+    </g>
+
+    <g>
+      <ellipse cx="524" cy="358" rx="32" ry="9" fill="#8f6b4a"/>
+      <path d="M496 358c0-10 56-10 56 0-4 16-52 16-56 0z" fill="#c9964c"/>
+      <circle cx="524" cy="356" r="9" fill="#e8bc79"/>
+      <path d="M502 350c8-10 36-10 44 0" fill="none" stroke="#8f6b4a" stroke-width="3"/>
+    </g>
+  </g>
+
+  <g>
+    <circle cx="330" cy="236" r="14" fill="#e2b183"/>
+    <path d="M314 236c2-14 14-22 28-18 6 2 10 8 10 14-12-4-26-2-38 4z" fill="#2e2333"/>
+    <path d="M316 240c-2 14-2 26 2 38 8 4 22 4 30 0 4-14 4-28 0-38-8 6-24 6-32 0z" fill="#c0563b"/>
+    <path d="M324 278c-4 10-10 18-18 24M336 278c4 10 12 18 20 24" stroke="#e2b183" stroke-width="6" stroke-linecap="round"/>
+    <path d="M314 240c-14-10-26-8-38 6 12-2 22-2 30 2M346 240c14-10 26-8 38 6-12-2-22-2-30 2" stroke="#e2b183" stroke-width="5" stroke-linecap="round"/>
+    <path d="M300 262c-8 6-16 8-26 8M358 262c8 6 16 8 26 8" stroke="#c0563b" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <g>
+    <circle cx="470" cy="242" r="13" fill="#d9a373"/>
+    <path d="M456 242c2-12 12-20 24-16 6 2 8 8 8 12-10-4-22-2-32 4z" fill="#2e2333"/>
+    <path d="M458 246c-2 12-2 24 2 34 8 4 20 4 26 0 4-12 4-24 0-34-6 6-20 6-28 0z" fill="#e3a344"/>
+    <path d="M464 280c-2 8-6 14-12 20M476 280c2 8 6 14 12 20" stroke="#d9a373" stroke-width="5" stroke-linecap="round"/>
+    <path d="M456 246c-12-8-22-6-32 6 10-2 18-2 24 2M482 246c12-8 22-6 32 6-10-2-18-2-24 2" stroke="#d9a373" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <g fill="#f2c273">
+    <circle cx="240" cy="150" r="3.4"/>
+    <circle cx="290" cy="128" r="2.6"/>
+    <circle cx="520" cy="140" r="3"/>
+    <circle cx="570" cy="166" r="2.4"/>
+    <circle cx="190" cy="188" r="2.4"/>
+    <circle cx="620" cy="196" r="2.8"/>
+  </g>
+
+  <g opacity=".5">
+    <circle cx="120" cy="470" r="16" fill="#2e2333"/>
+    <path d="M104 498c2-16 30-16 32 0z" fill="#2e2333"/>
+    <circle cx="680" cy="482" r="14" fill="#2e2333"/>
+    <path d="M666 506c2-14 26-14 28 0z" fill="#2e2333"/>
+  </g>
+
+  <path d="M0 470h800v90H0z" fill="#2e2333" opacity=".35"/>
+</svg>

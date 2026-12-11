@@ -1,0 +1,109 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 640" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi Balai Desa Samudra Jaya dikelilingi pepohonan dan pegunungan">
+  <defs>
+    <linearGradient id="bdSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f9eedb"/>
+      <stop offset="0.55" stop-color="#e7f1de"/>
+      <stop offset="1" stop-color="#cfe6d5"/>
+    </linearGradient>
+    <linearGradient id="bdWall" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fdf8ec"/>
+      <stop offset="1" stop-color="#efe6d2"/>
+    </linearGradient>
+    <linearGradient id="bdRoof" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#c9684a"/>
+      <stop offset="1" stop-color="#a4472f"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="900" height="640" fill="url(#bdSky)"/>
+  <circle cx="718" cy="122" r="58" fill="#f3c273" opacity=".9"/>
+  <circle cx="718" cy="122" r="96" fill="#f6d79f" opacity=".28"/>
+
+  <g fill="#ffffff" opacity=".5">
+    <ellipse cx="180" cy="120" rx="92" ry="17"/>
+    <ellipse cx="250" cy="108" rx="56" ry="12"/>
+    <ellipse cx="600" cy="96" rx="70" ry="12"/>
+  </g>
+
+  <path d="M0 330 120 236l90 58 104-84 96 84 108-66 110 76 104-84 112 78 96-40v190H0Z" fill="#afcbb6" opacity=".85"/>
+  <path d="M0 372 140 282l104 62 120-82 112 82 124-64 118 74 118-58 100 40v126H0Z" fill="#8cb69a" opacity=".9"/>
+  <rect y="330" width="900" height="90" fill="#ffffff" opacity=".22"/>
+
+  <path d="M0 440c150-34 300 12 470-8 190-22 290 18 430 2v206H0Z" fill="#79a984"/>
+  <path d="M0 486c190-30 330 20 520 0 200-21 280 12 380 4v150H0Z" fill="#6c9d78"/>
+  <path d="M0 546c210-24 420 18 640 0 110-9 180-2 260 6v88H0Z" fill="#5e8e6c"/>
+
+  <g fill="#2f5d3f">
+    <path d="M92 512c-8-92-12-140-26-182 32 30 40 88 34 182z"/>
+    <path d="M95 328c-38-26-64-28-88-22 28 18 50 28 70 36-32-8-62-6-84 2 30 8 58 14 80 20-24 0-48 8-64 20 28-2 52-4 72-2-18 8-34 20-44 34 26-10 46-18 58-26zM95 328c36-28 64-30 90-26-30 16-54 24-74 32 34-8 64-4 86 4-30 6-60 10-82 16 26 2 50 10 66 22-28-4-54-6-74-4 18 10 34 22 42 36-26-10-46-20-58-28z"/>
+    <path d="M120 466c4 46 6 84 2 118h-14c8-34 6-72 12-118z"/>
+  </g>
+
+  <g fill="#356542">
+    <path d="M812 520c-6-78-10-120-22-154 28 26 34 74 30 154z"/>
+    <path d="M814 366c-32-22-54-24-74-18 24 14 42 24 60 30-28-6-52-4-70 2 24 6 48 10 66 14-20 2-40 8-54 18 24-2 44-2 60 0-14 6-28 16-34 26 22-6 38-14 48-20zM814 366c30-24 54-26 76-22-24 12-44 20-62 26 28-6 54-2 70 4-26 6-50 8-68 12 22 2 40 8 54 18-24-2-44-4-60-2 14 6 26 16 34 26-20-8-38-16-50-22z"/>
+  </g>
+
+  <g>
+    <path d="M262 332 450 224l188 108z" fill="url(#bdRoof)"/>
+    <path d="M262 332 450 224l188 108z" fill="none" stroke="#8e3a25" stroke-width="3" opacity=".4"/>
+    <path d="M248 340h404v10H248z" fill="#8e3a25" opacity=".55"/>
+    <path d="M450 224v-26" stroke="#8e3a25" stroke-width="5" stroke-linecap="round"/>
+
+    <rect x="284" y="338" width="332" height="168" fill="url(#bdWall)"/>
+    <rect x="284" y="338" width="332" height="10" fill="#e3d8c2"/>
+
+    <g fill="#fdf9ee" stroke="#ddd1b8" stroke-width="2">
+      <rect x="300" y="360" width="22" height="128"/>
+      <rect x="356" y="360" width="22" height="128"/>
+      <rect x="522" y="360" width="22" height="128"/>
+      <rect x="578" y="360" width="22" height="128"/>
+    </g>
+
+    <rect x="414" y="374" width="72" height="132" rx="4" fill="#1f5c42"/>
+    <rect x="422" y="384" width="26" height="56" rx="3" fill="#2f7a59"/>
+    <rect x="452" y="384" width="26" height="56" rx="3" fill="#2f7a59"/>
+    <circle cx="476" cy="462" r="3.4" fill="#e3a344"/>
+
+    <g>
+      <rect x="318" y="392" width="26" height="40" rx="3" fill="#2f7a59"/>
+      <rect x="540" y="392" width="26" height="40" rx="3" fill="#2f7a59"/>
+      <path d="M318 412h26M540 412h26" stroke="#dcefe4" stroke-width="2"/>
+    </g>
+
+    <rect x="382" y="318" width="136" height="38" rx="8" fill="#e3a344"/>
+    <rect x="388" y="324" width="124" height="26" rx="5" fill="#f6dcae"/>
+    <text x="450" y="343" text-anchor="middle" font-family="'Plus Jakarta Sans', Arial, sans-serif" font-size="15" font-weight="700" letter-spacing="2.5" fill="#5c3d10">BALAI DESA</text>
+
+    <path d="M264 506h372v14H264z" fill="#d9cdb5"/>
+    <path d="M248 520h404v14H248z" fill="#c9bca2"/>
+    <path d="M232 534h436v14H232z" fill="#b9ab90"/>
+  </g>
+
+  <g>
+    <rect x="200" y="286" width="4" height="250" fill="#8a7a5e"/>
+    <path d="M202 296h78v26h-78z" fill="#d94f42"/>
+    <path d="M202 322h78v26h-78z" fill="#fdfaf2"/>
+    <circle cx="202" cy="288" r="4" fill="#e3a344"/>
+  </g>
+
+  <g fill="#3c7149">
+    <ellipse cx="716" cy="516" rx="54" ry="26"/>
+    <ellipse cx="774" cy="524" rx="40" ry="20"/>
+    <ellipse cx="162" cy="528" rx="46" ry="22"/>
+  </g>
+
+  <path d="M450 534c10 30 8 62 2 106h-60c-8-40-6-74 4-106z" fill="#ead7ab" opacity=".85"/>
+
+  <g fill="#4b8156" opacity=".85">
+    <circle cx="330" cy="520" r="5"/>
+    <circle cx="350" cy="524" r="4"/>
+    <circle cx="560" cy="522" r="5"/>
+    <circle cx="582" cy="526" r="4"/>
+  </g>
+
+  <g stroke="#3f6f4b" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".55">
+    <path d="M130 640q-4-28-16-40M130 640q4-30 16-42M130 640q12-22 24-32"/>
+    <path d="M790 640q-4-28-16-40M790 640q6-30 18-42M790 640q14-22 26-32"/>
+  </g>
+</svg>

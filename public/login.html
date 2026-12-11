@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Login Staff — Desa Samudra Jaya</title>
+  <meta name="description" content="Area khusus staff Pemerintah Desa Samudra Jaya. Masuk untuk mengelola berita, data warga, dan helpdesk desa.">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#10382a">
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/assets/css/style.css">
+  <link rel="stylesheet" href="/assets/css/login.css">
+</head>
+<body class="login-body">
+  <main class="login-page">
+    <section class="login-visual">
+      <img class="login-visual-bg" src="/assets/img/hero.svg" alt="">
+      <div class="login-visual-overlay"></div>
+
+      <a class="login-visual-brand" href="/">
+        <img src="/assets/img/logo.svg" alt="" width="44" height="44">
+        <span>
+          <strong data-village-name>Desa Samudra Jaya</strong>
+          <small>Website Resmi Pemerintah Desa</small>
+        </span>
+      </a>
+
+      <div class="login-visual-copy">
+        <span class="eyebrow">Panel Staff Desa</span>
+        <h2>Melayani warga,<br>merawat kepercayaan.</h2>
+        <p>Kelola berita, perbarui data warga, dan tangani permohonan verifikasi dari satu tempat.</p>
+        <div class="login-visual-points">
+          <span>Transparan</span>
+          <span>Terukur</span>
+          <span>Melayani</span>
+        </div>
+      </div>
+
+      <div class="login-visual-foot">
+        <span>© <span id="loginYear">2026</span> Pemerintah Desa Samudra Jaya</span>
+        <a href="/">Kembali ke website</a>
+      </div>
+    </section>
+
+    <section class="login-form-side">
+      <div class="login-card">
+        <a href="/" class="login-back">
+          <span data-ico="arrow-right"></span> Kembali ke website
+        </a>
+
+        <div class="login-badge" aria-hidden="true">
+          <span data-ico="lock"></span>
+        </div>
+
+        <span class="eyebrow">Area terbatas</span>
+        <h1>Masuk ke panel desa</h1>
+        <p class="login-lead">Gunakan akun yang diberikan oleh administrator desa untuk mengelola konten dan layanan.</p>
+
+        <div class="form-alert" id="loginAlert" role="alert">
+          <span data-ico="alert"></span>
+          <span id="loginAlertText"></span>
+        </div>
+
+        <form id="loginForm" novalidate>
+          <div class="field">
+            <label for="username">Nama pengguna</label>
+            <div class="login-input">
+              <span data-ico="user"></span>
+              <input type="text" id="username" name="username" autocomplete="username" placeholder="Masukkan nama pengguna" required>
+            </div>
+          </div>
+          <div class="field">
+            <label for="password">Kata sandi</label>
+            <div class="login-input">
+              <span data-ico="lock"></span>
+              <input type="password" id="password" name="password" autocomplete="current-password" placeholder="Masukkan kata sandi" required>
+              <button type="button" class="password-toggle" id="togglePassword" aria-label="Tampilkan kata sandi">
+                <span data-ico="eye"></span>
+              </button>
+            </div>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg btn-block" id="loginBtn">
+            <span data-ico="logout"></span> Masuk ke panel
+          </button>
+        </form>
+
+        <div class="login-help">
+          <span data-ico="info"></span>
+          <p>Lupa kata sandi atau belum punya akun? Hubungi Sekretaris Desa atau administrator di kantor desa.</p>
+        </div>
+
+        <div class="login-footer">
+          <span>Area khusus staff desa. Aktivitas login dapat dicatat.</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="/assets/js/icons.js" defer></script>
+  <script src="/assets/js/login.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+[Unit]
+Description=Website Desa Samudra Jaya
+After=network.target
+
+[Service]
+Type=simple
+User=desa
+Group=desa
+WorkingDirectory=/var/www/desa
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3000
+Environment=TRUST_PROXY=1
+Environment=PUBLIC_URL=https://desa.example.id
+ExecStart=/usr/bin/node server.js
+Restart=on-failure
+RestartSec=5
+
+# Pengamanan dasar
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+ProtectHome=true
+
+[Install]
+WantedBy=multi-user.target

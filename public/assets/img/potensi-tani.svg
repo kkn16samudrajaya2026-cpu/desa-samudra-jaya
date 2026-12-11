@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Ilustrasi petani di sawah bertingkat">
+  <defs>
+    <linearGradient id="ptSky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fbf1dd"/>
+      <stop offset="0.6" stop-color="#eaf3df"/>
+      <stop offset="1" stop-color="#d6e9d7"/>
+    </linearGradient>
+    <linearGradient id="ptField1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#87b962"/>
+      <stop offset="1" stop-color="#72a34f"/>
+    </linearGradient>
+    <linearGradient id="ptField2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#6e9f4d"/>
+      <stop offset="1" stop-color="#5c8a40"/>
+    </linearGradient>
+    <linearGradient id="ptField3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#58843d"/>
+      <stop offset="1" stop-color="#456c31"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="800" height="560" fill="url(#ptSky)"/>
+  <circle cx="646" cy="98" r="46" fill="#f2c273"/>
+  <circle cx="646" cy="98" r="78" fill="#f5d59c" opacity=".32"/>
+
+  <g fill="#ffffff" opacity=".55">
+    <ellipse cx="180" cy="92" rx="72" ry="14"/>
+    <ellipse cx="232" cy="80" rx="42" ry="10"/>
+    <ellipse cx="520" cy="70" rx="56" ry="10"/>
+  </g>
+
+  <path d="M0 230 110 156l86 52 98-76 92 74 96-58 104 70 96-64 118 74v132H0Z" fill="#b3cdb4" opacity=".8"/>
+  <path d="M0 268 122 196l94 50 108-70 100 68 108-52 104 64 104-44 60 24v124H0Z" fill="#94b99a" opacity=".9"/>
+
+  <path d="M0 300c160-26 260 12 410-4 170-18 260 16 390 2v262H0Z" fill="url(#ptField1)"/>
+
+  <g stroke="#a9d184" stroke-width="2.2" fill="none" opacity=".38" stroke-linecap="round">
+    <path d="M-20 336c160-22 260 14 410-2 170-16 250 14 390 0"/>
+    <path d="M-20 366c160-20 260 16 410 0 170-14 250 12 390 2"/>
+    <path d="M-20 396c160-18 260 18 410 2 170-12 250 10 390 4"/>
+  </g>
+
+  <path d="M0 414c180-22 300 14 460-2 150-15 230 10 340 4v144H0Z" fill="url(#ptField2)"/>
+  <g stroke="#93bd70" stroke-width="2.2" fill="none" opacity=".32" stroke-linecap="round">
+    <path d="M-20 448c180-20 300 16 460 0 150-13 230 8 340 6"/>
+    <path d="M-20 482c180-18 300 18 460 2 150-11 230 6 340 8"/>
+  </g>
+
+  <g fill="#2f5d3f">
+    <path d="M84 440c-4-64-6-100-16-130 22 22 28 62 24 130z"/>
+    <path d="M85 310c-28-18-46-20-64-14 20 12 36 20 50 24-22-4-44-2-58 2 20 6 40 8 56 10-16 2-32 8-42 16 20-2 36-2 50 0-12 6-24 14-30 24 18-6 32-12 42-18zM85 310c26-20 46-20 66-16-22 10-38 16-52 20 24-4 46 0 60 6-22 4-42 6-58 8 16 2 30 8 40 16-20-2-36-4-50-2 12 6 22 14 28 22-16-6-30-12-40-18z"/>
+  </g>
+
+  <path d="M0 528c210-18 420 16 640 0 70-5 120-2 160 2v30H0Z" fill="url(#ptField3)"/>
+
+  <g>
+    <path d="M330 486c-2-40 6-66 22-82 8-8 12-18 12-28" fill="none" stroke="#8a5a2b" stroke-width="6" stroke-linecap="round"/>
+    <circle cx="364" cy="366" r="15" fill="#e2b183"/>
+    <path d="M344 366c4-18 18-28 34-24 10 2 14 10 12 20l-4 2c2-8-2-12-8-12-10 0-18 6-26 14z" fill="#d8a35f"/>
+    <path d="M340 360c10-16 30-24 44-18 8 4 10 12 6 20-14-8-32-8-50-2z" fill="#e8bc79"/>
+    <path d="M352 390c10 6 24 6 34-4 6 12 8 26 4 42-8 6-30 6-38-2-4-14-4-26 0-36z" fill="#3f76a8"/>
+    <path d="M358 428c-2 18 0 34 4 48M378 428c4 18 4 34 2 48" stroke="#2f5d3f" stroke-width="7" stroke-linecap="round"/>
+    <path d="M384 400c14 4 22 12 26 24" stroke="#e2b183" stroke-width="6" stroke-linecap="round"/>
+    <path d="M410 424l14 40M410 424l-2 44" stroke="#8a5a2b" stroke-width="5" stroke-linecap="round"/>
+    <path d="M404 462l20 6" stroke="#6e4b25" stroke-width="5" stroke-linecap="round"/>
+    <path d="M346 396c-8 8-14 18-16 30" stroke="#e2b183" stroke-width="6" stroke-linecap="round"/>
+  </g>
+
+  <g fill="#3f6f46">
+    <path d="M196 560q-4-30-18-44 2 30 8 44zM200 560q0-38 10-52 4 34 0 52zM206 560q8-26 22-36-4 24-12 36z" opacity=".65"/>
+    <path d="M610 560q-4-32-18-46 2 32 8 46zM614 560q0-40 10-54 4 36 0 54zM620 560q8-28 22-38-4 26-12 38z" opacity=".65"/>
+  </g>
+
+  <g fill="#e3a344">
+    <circle cx="150" cy="474" r="4"/>
+    <circle cx="172" cy="486" r="3"/>
+    <circle cx="660" cy="466" r="4"/>
+    <circle cx="684" cy="480" r="3"/>
+  </g>
+</svg>
