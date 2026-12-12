@@ -156,6 +156,28 @@
       .join('') || 'KD';
   }
 
+  function tiktokHandle(value) {
+    return String(value || '')
+      .trim()
+      .replace(/^https?:\/\/(www\.)?tiktok\.com\//i, '')
+      .replace(/^@/, '')
+      .replace(/\/+$/, '');
+  }
+
+  function tiktokMarkup(village, iconSize = 17) {
+    const handle = tiktokHandle(village.tiktok);
+    if (!handle) return '';
+    return `<li>${icon('tiktok', iconSize)}<a href="https://www.tiktok.com/@${esc(handle)}" target="_blank" rel="noopener">@${esc(handle)}</a></li>`;
+  }
+
+  function avatarMarkup(name, photo, extraClass = '') {
+    const url = String(photo || '').trim();
+    if (/^https:\/\//i.test(url)) {
+      return `<span class="avatar avatar-photo ${extraClass}"><img src="${esc(url)}" alt="${esc(name)}" loading="lazy"></span>`;
+    }
+    return `<span class="avatar ${extraClass}">${esc(initial(name))}</span>`;
+  }
+
   function showToast(message) {
     if (!toastEl) return;
     toastEl.textContent = message;
@@ -198,6 +220,16 @@
     document.querySelectorAll('[data-village-email]').forEach((el) => {
       el.textContent = village.email;
       el.setAttribute('href', `mailto:${village.email}`);
+    });
+    document.querySelectorAll('[data-village-tiktok]').forEach((el) => {
+      const handle = tiktokHandle(village.tiktok);
+      const item = el.closest('li');
+      if (!handle) {
+        if (item) item.hidden = true;
+        return;
+      }
+      el.textContent = `@${handle}`;
+      el.setAttribute('href', `https://www.tiktok.com/@${handle}`);
     });
     document.querySelectorAll('[data-icon]').forEach((el) => {
       el.innerHTML = icon(el.dataset.icon, 16);
@@ -356,7 +388,7 @@
               <div class="quote-mark" aria-hidden="true">“</div>
               <blockquote>${esc(village.sambutan)}</blockquote>
               <div class="quote-person">
-                <span class="avatar">${esc(initial(village.kepalaDesa))}</span>
+                ${avatarMarkup(village.kepalaDesa, village.fotoKades)}
                 <div>
                   <strong>${esc(village.kepalaDesa)}</strong>
                   <span>Kepala ${esc(village.nama)}</span>
@@ -481,6 +513,7 @@
                   <li>${icon('map-pin', 17)}<span>${esc(village.alamat)}</span></li>
                   <li>${icon('phone', 17)}<a href="tel:${esc(String(village.telepon).replace(/[^\d+]/g, ''))}">${esc(village.telepon)}</a></li>
                   <li>${icon('mail', 17)}<a href="mailto:${esc(village.email)}">${esc(village.email)}</a></li>
+                  ${tiktokMarkup(village)}
                   <li>${icon('clock', 17)}<span>${esc(village.jamLayanan)}</span></li>
                 </ul>
               </div>
@@ -527,30 +560,39 @@
         </div>`;
     }).join('');
 
+    const perangkat = Array.isArray(village.perangkat) && village.perangkat.length
+      ? village.perangkat
+      : [
+          { jabatan: 'Sekretaris Desa', nama: 'Dedi Kurniawan, S.E.', tingkat: 1 },
+          { jabatan: 'Kaur Tata Usaha & Umum', nama: 'Neneng Hasanah', tingkat: 2 },
+          { jabatan: 'Kaur Keuangan', nama: 'Agus Salim, S.E.', tingkat: 2 },
+          { jabatan: 'Kaur Perencanaan', nama: 'Rina Puspita', tingkat: 2 },
+          { jabatan: 'Kepala Dusun Krajan', nama: 'Sutrisno', tingkat: 3 },
+          { jabatan: 'Kepala Dusun Tambaksari', nama: 'Asep Saepudin', tingkat: 3 },
+          { jabatan: 'Kepala Dusun Muara', nama: 'Wawan Setiawan', tingkat: 3 }
+        ];
+    const tingkat = [...new Set(perangkat.map((p) => Number(p.tingkat) || 1))].sort((a, b) => a - b);
+
     const org = `
       <div class="org-chart">
         <div class="org-level">
           <div class="org-card leader">
+            ${avatarMarkup(village.kepalaDesa, village.fotoKades, 'org-avatar')}
             <strong>${esc(village.kepalaDesa)}</strong>
             <span>Kepala Desa</span>
           </div>
         </div>
-        <div class="org-level">
-          <div class="org-card">
-            <strong>Dedi Kurniawan, S.E.</strong>
-            <span>Sekretaris Desa</span>
-          </div>
-        </div>
-        <div class="org-level">
-          <div class="org-card"><strong>Neneng Hasanah</strong><span>Kaur Tata Usaha &amp; Umum</span></div>
-          <div class="org-card"><strong>Agus Salim, S.E.</strong><span>Kaur Keuangan</span></div>
-          <div class="org-card"><strong>Rina Puspita</strong><span>Kaur Perencanaan</span></div>
-        </div>
-        <div class="org-level">
-          <div class="org-card"><strong>Sutrisno</strong><span>Kepala Dusun Krajan</span></div>
-          <div class="org-card"><strong>Asep Saepudin</strong><span>Kepala Dusun Tambaksari</span></div>
-          <div class="org-card"><strong>Wawan Setiawan</strong><span>Kepala Dusun Muara</span></div>
-        </div>
+        ${tingkat.map((level) => `
+          <div class="org-level">
+            ${perangkat
+              .filter((p) => (Number(p.tingkat) || 1) === level)
+              .map((p) => `
+                <div class="org-card">
+                  <strong>${esc(p.nama || '—')}</strong>
+                  <span>${esc(p.jabatan || '')}</span>
+                </div>`)
+              .join('')}
+          </div>`).join('')}
       </div>`;
 
     const peta = village.peta || {};
@@ -647,7 +689,7 @@
           <div class="section-head">
             <span class="eyebrow">Geografi</span>
             <h2>Batas dan letak wilayah.</h2>
-            <p>${esc(village.nama)} berbatasan langsung dengan Laut Jawa di sisi utara, sehingga menjaga ekosistem pesisir dan mangrove menjadi bagian dari kehidupan sehari-hari.</p>
+            <p>${esc(village.nama)} berada di Kecamatan ${esc(village.kecamatan)}, Kabupaten ${esc(village.kabupaten)}. Berikut batas wilayah desa menurut arah mata angin.</p>
           </div>
           <div class="geo-grid">
             <div class="geo-card"><span>Sebelah Utara</span><strong>${esc(village.batas?.utara || '—')}</strong></div>
@@ -743,6 +785,7 @@
                 <ul class="contact-list">
                   <li>${icon('phone', 17)}<a href="tel:${esc(String(village.telepon).replace(/[^\d+]/g, ''))}">${esc(village.telepon)}</a></li>
                   <li>${icon('mail', 17)}<a href="mailto:${esc(village.email)}">${esc(village.email)}</a></li>
+                  ${tiktokMarkup(village)}
                   <li>${icon('clock', 17)}<span>${esc(village.jamLayanan)}</span></li>
                 </ul>
               </div>
@@ -781,7 +824,7 @@
     const malePct = percent(stats.lakiLaki, (Number(stats.lakiLaki) || 0) + (Number(stats.perempuan) || 0));
     const femalePct = Math.round((100 - malePct) * 10) / 10;
     const donutBg = total
-      ? `conic-gradient(var(--green-600) 0 ${malePct}%, var(--amber) ${malePct}% 100%)`
+      ? `conic-gradient(var(--blue-600) 0 ${malePct}%, var(--amber) ${malePct}% 100%)`
       : 'var(--sand)';
     const dusun = Array.isArray(stats.dusun) ? stats.dusun : [];
     const updated = meta?.updatedAt ? formatDate(meta.updatedAt) : formatDate(new Date());
@@ -825,7 +868,7 @@
                   </div>
                 </div>
                 <ul class="legend">
-                  <li><span class="swatch" style="background:var(--green-600)"></span><span>Laki-laki</span><strong>${num(stats.lakiLaki)} · ${malePct}%</strong></li>
+                  <li><span class="swatch" style="background:var(--blue-600)"></span><span>Laki-laki</span><strong>${num(stats.lakiLaki)} · ${malePct}%</strong></li>
                   <li><span class="swatch" style="background:var(--amber)"></span><span>Perempuan</span><strong>${num(stats.perempuan)} · ${femalePct}%</strong></li>
                 </ul>
               </div>
@@ -904,6 +947,8 @@
                 <h3>Butuh bantuan?</h3>
                 <ul class="contact-list">
                   <li>${icon('phone', 17)}<a href="tel:${esc(String(village.telepon).replace(/[^\d+]/g, ''))}">${esc(village.telepon)}</a></li>
+                  <li>${icon('mail', 17)}<a href="mailto:${esc(village.email)}">${esc(village.email)}</a></li>
+                  ${tiktokMarkup(village)}
                   <li>${icon('clock', 17)}<span>${esc(village.jamLayanan)}</span></li>
                 </ul>
               </div>

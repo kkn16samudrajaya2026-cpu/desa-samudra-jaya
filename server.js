@@ -955,6 +955,17 @@ function normalizeVillage(input, previous) {
     }
   }
 
+  const perangkat = Array.isArray(input.perangkat)
+    ? input.perangkat
+        .slice(0, 40)
+        .map((p) => ({
+          nama: String(p?.nama ?? '').trim().slice(0, 100),
+          jabatan: String(p?.jabatan ?? '').trim().slice(0, 100),
+          tingkat: Math.min(Math.max(parseInt(p?.tingkat, 10) || 1, 1), 6)
+        }))
+        .filter((p) => p.nama || p.jabatan)
+    : base.perangkat || [];
+
   return {
     ...base,
     nama: text('nama', 80),
@@ -966,8 +977,11 @@ function normalizeVillage(input, previous) {
     telepon: text('telepon', 40),
     whatsapp: text('whatsapp', 40),
     email: text('email', 120),
+    tiktok: text('tiktok', 60),
     jamLayanan: text('jamLayanan', 120),
     kepalaDesa: text('kepalaDesa', 100),
+    fotoKades: mapUrl(input.fotoKades, base.fotoKades),
+    perangkat,
     tagline: text('tagline', 160),
     sambutan: text('sambutan', 2500),
     pengantar: text('pengantar', 1500),

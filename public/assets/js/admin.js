@@ -628,7 +628,7 @@
             </div>
             <div class="field" style="justify-content:flex-end">
               <label class="checkbox-row" style="font-size:.82rem;color:var(--ink);font-weight:600">
-                <input type="checkbox" name="pinned" value="true" ${item.pinned ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--green-600)">
+                <input type="checkbox" name="pinned" value="true" ${item.pinned ? 'checked' : ''} style="width:16px;height:16px;accent-color:var(--blue-600)">
                 Sematkan sebagai berita utama
               </label>
               <span class="hint">Berita utama tampil paling besar di beranda.</span>
@@ -742,6 +742,20 @@
         <input type="text" data-field="nama" maxlength="60" value="${esc(item.nama || '')}" placeholder="Nama dusun">
         <input type="number" min="0" data-field="penduduk" value="${Number(item.penduduk) || 0}" placeholder="Penduduk">
         <input type="number" min="0" data-field="kk" value="${Number(item.kk) || 0}" placeholder="KK">
+        <button type="button" class="btn-icon danger" data-remove-row aria-label="Hapus baris">${icon('trash', 14)}</button>
+      </div>`;
+  }
+
+  function perangkatRow(item = {}) {
+    const tingkat = Math.min(Math.max(parseInt(item.tingkat, 10) || 1, 1), 4);
+    const options = [1, 2, 3, 4]
+      .map((n) => `<option value="${n}"${n === tingkat ? ' selected' : ''}>Baris ${n}</option>`)
+      .join('');
+    return `
+      <div class="repeat-row perangkat">
+        <input type="text" data-field="jabatan" maxlength="100" value="${esc(item.jabatan || '')}" placeholder="Jabatan (contoh: Kaur Keuangan)">
+        <input type="text" data-field="nama" maxlength="100" value="${esc(item.nama || '')}" placeholder="Nama lengkap">
+        <select data-field="tingkat" aria-label="Baris pada bagan">${options}</select>
         <button type="button" class="btn-icon danger" data-remove-row aria-label="Hapus baris">${icon('trash', 14)}</button>
       </div>`;
   }
@@ -869,6 +883,10 @@
     const v = state.data.village;
     return `
       <form id="villageForm">
+        <div class="hint-box" style="margin:0 0 1rem">
+          ${icon('info', 16)}
+          <span><strong>Cara mengubah isi website:</strong> sunting kolom di bawah, lalu klik <strong>Simpan pengaturan</strong>. Sambutan, pengantar, visi, misi, sejarah, batas wilayah, kontak, struktur organisasi, dan foto kepala desa semuanya diatur dari halaman ini dan langsung tampil di halaman publik.</span>
+        </div>
         <div class="admin-card">
           <div class="card-head">
             <div><h2>Identitas &amp; kontak desa</h2><p>Informasi ini digunakan di header, footer, dan halaman profil.</p></div>
@@ -897,6 +915,9 @@
               ${textField('whatsapp', 'WhatsApp', v.whatsapp)}
               ${textField('email', 'Email', v.email, { type: 'email' })}
             </div>
+            <div class="form-row" style="margin-top:.85rem">
+              ${textField('tiktok', 'Akun TikTok (tanpa @)', v.tiktok)}
+            </div>
           </div>
 
           <div class="form-section">
@@ -920,6 +941,37 @@
               ${textField('batasSelatan', 'Batas selatan', v.batas?.selatan)}
               ${textField('batasTimur', 'Batas timur', v.batas?.timur)}
               ${textField('batasBarat', 'Batas barat', v.batas?.barat)}
+            </div>
+          </div>
+
+          <div class="form-section">
+            <h3>${icon('users', 17)} Struktur organisasi desa</h3>
+            <p>Atur jabatan dan nama perangkat desa. Kolom <strong>Baris</strong> menentukan posisi pada bagan: baris 1 tampil tepat di bawah kepala desa, baris 2 di bawahnya, dan seterusnya.</p>
+            <div class="photo-field">
+              <div class="photo-preview" id="kadesPhotoPreview">
+                ${v.fotoKades
+                  ? `<img src="${esc(v.fotoKades)}" alt="Foto ${esc(v.kepalaDesa)}">`
+                  : `<span>${esc(initials(v.kepalaDesa))}</span>`}
+              </div>
+              <div class="photo-actions">
+                <strong>Foto kepala desa</strong>
+                <input type="hidden" id="v_fotoKades" name="fotoKades" value="${esc(v.fotoKades || '')}">
+                <div class="photo-buttons">
+                  <label class="btn btn-outline btn-sm" for="kadesPhotoInput">
+                    ${icon('upload', 15)} Unggah foto
+                    <input type="file" id="kadesPhotoInput" accept="image/jpeg,image/png,image/webp" hidden>
+                  </label>
+                  <button type="button" class="btn btn-ghost btn-sm" data-clear-kades-photo>Hapus foto</button>
+                </div>
+                <p class="hint">JPG, PNG, atau WEBP maksimal 5 MB. Jika kosong, bagan menampilkan inisial nama.</p>
+              </div>
+            </div>
+            <div class="repeat-group" data-kind="perangkat">
+              <div class="repeat-head"><h4>Perangkat desa</h4></div>
+              <div class="repeat-rows">
+                ${(Array.isArray(v.perangkat) && v.perangkat.length ? v.perangkat : []).map((p) => perangkatRow(p)).join('')}
+              </div>
+              <button type="button" class="repeat-add" data-add-row>${icon('plus', 13)} Tambah perangkat</button>
             </div>
           </div>
 
@@ -958,6 +1010,15 @@
       telepon: value('telepon'),
       whatsapp: value('whatsapp'),
       email: value('email'),
+      tiktok: value('tiktok'),
+      fotoKades: value('fotoKades'),
+      perangkat: [...form.querySelectorAll('[data-kind="perangkat"] .repeat-row')]
+        .map((row) => ({
+          jabatan: row.querySelector('[data-field="jabatan"]')?.value || '',
+          nama: row.querySelector('[data-field="nama"]')?.value || '',
+          tingkat: Number(row.querySelector('[data-field="tingkat"]')?.value) || 1
+        }))
+        .filter((p) => p.jabatan.trim() || p.nama.trim()),
       jamLayanan: value('jamLayanan'),
       kepalaDesa: value('kepalaDesa'),
       tagline: value('tagline'),
@@ -1115,13 +1176,50 @@
     if (addRow) {
       const group = addRow.closest('.repeat-group');
       const kind = group.dataset.kind;
-      group.querySelector('.repeat-rows')?.insertAdjacentHTML('beforeend', kind === 'dusun' ? dusunRow() : pairRow());
+      const rowHtml = kind === 'dusun' ? dusunRow() : kind === 'perangkat' ? perangkatRow() : pairRow();
+      group.querySelector('.repeat-rows')?.insertAdjacentHTML('beforeend', rowHtml);
       return;
     }
 
     const removeRow = event.target.closest('[data-remove-row]');
     if (removeRow) {
       removeRow.closest('.repeat-row')?.remove();
+      return;
+    }
+
+    const clearPhoto = event.target.closest('[data-clear-kades-photo]');
+    if (clearPhoto) {
+      const input = document.getElementById('v_fotoKades');
+      const preview = document.getElementById('kadesPhotoPreview');
+      if (input) input.value = '';
+      if (preview) preview.innerHTML = `<span>${esc(initials(document.getElementById('v_kepalaDesa')?.value || ''))}</span>`;
+      showToast('Foto kepala desa dihapus. Klik Simpan pengaturan untuk menerapkan.');
+    }
+  });
+
+  content.addEventListener('change', async (event) => {
+    if (event.target.id !== 'kadesPhotoInput') return;
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      showToast('Ukuran foto melebihi 5 MB.');
+      event.target.value = '';
+      return;
+    }
+    const preview = document.getElementById('kadesPhotoPreview');
+    if (preview) preview.innerHTML = `<span>Mengunggah…</span>`;
+    try {
+      const uploaded = await uploadToCloudinary(file, 'news');
+      if (!uploaded?.secureUrl) throw new Error('Unggah foto tidak tersedia. Periksa konfigurasi Cloudinary.');
+      const input = document.getElementById('v_fotoKades');
+      if (input) input.value = uploaded.secureUrl;
+      if (preview) preview.innerHTML = `<img src="${esc(uploaded.secureUrl)}" alt="Foto kepala desa">`;
+      showToast('Foto terunggah. Klik Simpan pengaturan untuk menerapkan.');
+    } catch (error) {
+      if (preview) preview.innerHTML = `<span>${esc(initials(document.getElementById('v_kepalaDesa')?.value || ''))}</span>`;
+      showToast(error.message || 'Gagal mengunggah foto.');
+    } finally {
+      event.target.value = '';
     }
   });
 
