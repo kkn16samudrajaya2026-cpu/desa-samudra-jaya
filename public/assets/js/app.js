@@ -150,7 +150,7 @@
   function initial(name) {
     return String(name || 'Desa')
       .split(/\s+/)
-      .filter((w) => w && !w.endsWith('.'))
+      .filter((w) => w && !/^[a-z]\.$/i.test(w))
       .slice(0, 2)
       .map((w) => w.charAt(0).toUpperCase())
       .join('') || 'KD';
