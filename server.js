@@ -961,7 +961,8 @@ function normalizeVillage(input, previous) {
         .map((p) => ({
           nama: String(p?.nama ?? '').trim().slice(0, 100),
           jabatan: String(p?.jabatan ?? '').trim().slice(0, 100),
-          tingkat: Math.min(Math.max(parseInt(p?.tingkat, 10) || 1, 1), 6)
+          tingkat: Math.min(Math.max(parseInt(p?.tingkat, 10) || 1, 1), 6),
+          foto: mapUrl(p?.foto, '')
         }))
         .filter((p) => p.nama || p.jabatan)
     : base.perangkat || [];
@@ -981,6 +982,7 @@ function normalizeVillage(input, previous) {
     jamLayanan: text('jamLayanan', 120),
     kepalaDesa: text('kepalaDesa', 100),
     fotoKades: mapUrl(input.fotoKades, base.fotoKades),
+    periode: text('periode', 40),
     perangkat,
     tagline: text('tagline', 160),
     sambutan: text('sambutan', 2500),

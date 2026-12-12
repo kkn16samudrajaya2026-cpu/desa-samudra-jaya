@@ -1777,7 +1777,7 @@ ol {
 }
 
 .org-card {
-  min-width: 190px;
+  min-width: 168px;
   padding: 0.95rem 1.2rem;
   text-align: center;
   background: var(--paper);
@@ -1824,6 +1824,41 @@ ol {
   font-size: 1rem;
   font-weight: 700;
   letter-spacing: 0.04em;
+}
+
+.org-card:not(.leader) .org-avatar {
+  width: 56px;
+  height: 56px;
+  margin-bottom: 0.5rem;
+  background: var(--blue-50);
+  border-color: var(--blue-100);
+  color: var(--blue-800);
+}
+
+.org-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.org-group-label {
+  font-size: 0.66rem;
+  font-weight: 700;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.org-group-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem;
+}
+
+.org-periode {
+  margin-top: 1rem;
 }
 
 .avatar-photo {

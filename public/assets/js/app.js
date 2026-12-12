@@ -563,15 +563,52 @@
     const perangkat = Array.isArray(village.perangkat) && village.perangkat.length
       ? village.perangkat
       : [
-          { jabatan: 'Sekretaris Desa', nama: 'Dedi Kurniawan, S.E.', tingkat: 1 },
-          { jabatan: 'Kaur Tata Usaha & Umum', nama: 'Neneng Hasanah', tingkat: 2 },
-          { jabatan: 'Kaur Keuangan', nama: 'Agus Salim, S.E.', tingkat: 2 },
-          { jabatan: 'Kaur Perencanaan', nama: 'Rina Puspita', tingkat: 2 },
-          { jabatan: 'Kepala Dusun Krajan', nama: 'Sutrisno', tingkat: 3 },
-          { jabatan: 'Kepala Dusun Tambaksari', nama: 'Asep Saepudin', tingkat: 3 },
-          { jabatan: 'Kepala Dusun Muara', nama: 'Wawan Setiawan', tingkat: 3 }
+          { jabatan: 'Sekretaris Desa', nama: 'Romelih HA.', tingkat: 1 },
+          { jabatan: 'Kaur Tata Usaha & Umum', nama: 'Abdul Hakim Sani', tingkat: 2 },
+          { jabatan: 'Kaur Keuangan', nama: 'Abdurrahman Hakim', tingkat: 2 },
+          { jabatan: 'Kaur Perencanaan', nama: 'Yusuf', tingkat: 2 },
+          { jabatan: 'Kasi Pemerintahan', nama: 'Ahmad', tingkat: 2 },
+          { jabatan: 'Kasi Kesejahteraan', nama: 'Ahmad Gojali', tingkat: 2 },
+          { jabatan: 'Kasi Pelayanan', nama: 'Purnomo Wiyanto Jaya, S.M.', tingkat: 2 },
+          { jabatan: 'Kepala Dusun I', nama: 'Abdul Rozak', tingkat: 3 },
+          { jabatan: 'Kepala Dusun II', nama: 'Syamsul Bahri', tingkat: 3 },
+          { jabatan: 'Kepala Dusun III', nama: 'Heriyansah', tingkat: 3 },
+          { jabatan: 'Kepala Dusun IV', nama: 'Surya', tingkat: 3 },
+          { jabatan: 'Kepala Dusun V', nama: 'Rian Hadi Nur Hidayat', tingkat: 3 }
         ];
     const tingkat = [...new Set(perangkat.map((p) => Number(p.tingkat) || 1))].sort((a, b) => a - b);
+
+    const kelompokBagan = (jabatan) => {
+      const name = String(jabatan || '').toLowerCase();
+      if (/^(kaur|kepala urusan)\b/.test(name)) return 'Kaur / Kepala Urusan';
+      if (/^(kasi|kepala seksi)\b/.test(name)) return 'Kasi / Kepala Seksi';
+      if (/^(kadus|kepala dusun)\b/.test(name)) return 'Kepala Dusun / Kadus';
+      return '';
+    };
+
+    const orgCard = (p) => `
+      <div class="org-card">
+        ${avatarMarkup(p.nama, p.foto, 'org-avatar')}
+        <strong>${esc(p.nama || '—')}</strong>
+        <span>${esc(p.jabatan || '')}</span>
+      </div>`;
+
+    const orgLevel = (level) => {
+      const people = perangkat.filter((p) => (Number(p.tingkat) || 1) === level);
+      const groups = [];
+      people.forEach((p) => {
+        const key = kelompokBagan(p.jabatan);
+        let group = groups.find((g) => g.key === key);
+        if (!group) groups.push((group = { key, people: [] }));
+        group.people.push(p);
+      });
+      if (!groups.some((g) => g.key)) return people.map(orgCard).join('');
+      return groups.map((g) => `
+        <div class="org-group">
+          ${g.key ? `<span class="org-group-label">${esc(g.key)}</span>` : ''}
+          <div class="org-group-row">${g.people.map(orgCard).join('')}</div>
+        </div>`).join('');
+    };
 
     const org = `
       <div class="org-chart">
@@ -584,14 +621,7 @@
         </div>
         ${tingkat.map((level) => `
           <div class="org-level">
-            ${perangkat
-              .filter((p) => (Number(p.tingkat) || 1) === level)
-              .map((p) => `
-                <div class="org-card">
-                  <strong>${esc(p.nama || '—')}</strong>
-                  <span>${esc(p.jabatan || '')}</span>
-                </div>`)
-              .join('')}
+            ${orgLevel(level)}
           </div>`).join('')}
       </div>`;
 
@@ -726,6 +756,7 @@
             <span class="eyebrow">Pemerintahan</span>
             <h2>Struktur organisasi desa.</h2>
             <p>Perangkat desa bekerja bersama Badan Permusyawaratan Desa dan lembaga kemasyarakatan untuk memastikan layanan berjalan baik.</p>
+            ${village.periode ? `<span class="chip org-periode">Periode ${esc(village.periode)}</span>` : ''}
           </div>
           ${org}
         </div>

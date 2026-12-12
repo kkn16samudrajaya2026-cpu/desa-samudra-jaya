@@ -751,8 +751,22 @@
     const options = [1, 2, 3, 4]
       .map((n) => `<option value="${n}"${n === tingkat ? ' selected' : ''}>Baris ${n}</option>`)
       .join('');
+    const foto = /^https?:\/\//i.test(String(item.foto || '')) ? String(item.foto) : '';
     return `
       <div class="repeat-row perangkat">
+        <div class="perangkat-foto">
+          <span class="perangkat-preview" data-perangkat-preview>
+            ${foto ? `<img src="${esc(foto)}" alt="">` : esc(initials(item.nama || 'Perangkat'))}
+          </span>
+          <input type="hidden" data-field="foto" value="${esc(foto)}">
+          <span class="perangkat-foto-actions">
+            <label class="mini-btn" title="Unggah foto">
+              ${icon('upload', 12)}
+              <input type="file" data-perangkat-file accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <button type="button" class="mini-btn" data-clear-perangkat-photo title="Hapus foto">${icon('trash', 12)}</button>
+          </span>
+        </div>
         <input type="text" data-field="jabatan" maxlength="100" value="${esc(item.jabatan || '')}" placeholder="Jabatan (contoh: Kaur Keuangan)">
         <input type="text" data-field="nama" maxlength="100" value="${esc(item.nama || '')}" placeholder="Nama lengkap">
         <select data-field="tingkat" aria-label="Baris pada bagan">${options}</select>
@@ -946,7 +960,10 @@
 
           <div class="form-section">
             <h3>${icon('users', 17)} Struktur organisasi desa</h3>
-            <p>Atur jabatan dan nama perangkat desa. Kolom <strong>Baris</strong> menentukan posisi pada bagan: baris 1 tampil tepat di bawah kepala desa, baris 2 di bawahnya, dan seterusnya.</p>
+            <p>Atur jabatan, nama, dan foto perangkat desa. Kolom <strong>Baris</strong> menentukan posisi pada bagan: baris 1 tampil tepat di bawah kepala desa, baris 2 di bawahnya, dan seterusnya. Klik ikon unggah pada tiap perangkat untuk memasang fotonya.</p>
+            <div class="form-row two" style="margin-top:1rem">
+              ${textField('periode', 'Periode bagan (contoh: 2026 – 2034)', v.periode)}
+            </div>
             <div class="photo-field">
               <div class="photo-preview" id="kadesPhotoPreview">
                 ${v.fotoKades
@@ -1012,11 +1029,13 @@
       email: value('email'),
       tiktok: value('tiktok'),
       fotoKades: value('fotoKades'),
+      periode: value('periode'),
       perangkat: [...form.querySelectorAll('[data-kind="perangkat"] .repeat-row')]
         .map((row) => ({
           jabatan: row.querySelector('[data-field="jabatan"]')?.value || '',
           nama: row.querySelector('[data-field="nama"]')?.value || '',
-          tingkat: Number(row.querySelector('[data-field="tingkat"]')?.value) || 1
+          tingkat: Number(row.querySelector('[data-field="tingkat"]')?.value) || 1,
+          foto: row.querySelector('[data-field="foto"]')?.value || ''
         }))
         .filter((p) => p.jabatan.trim() || p.nama.trim()),
       jamLayanan: value('jamLayanan'),
@@ -1194,11 +1213,26 @@
       if (input) input.value = '';
       if (preview) preview.innerHTML = `<span>${esc(initials(document.getElementById('v_kepalaDesa')?.value || ''))}</span>`;
       showToast('Foto kepala desa dihapus. Klik Simpan pengaturan untuk menerapkan.');
+      return;
+    }
+
+    const clearPerangkatPhoto = event.target.closest('[data-clear-perangkat-photo]');
+    if (clearPerangkatPhoto) {
+      const row = clearPerangkatPhoto.closest('.repeat-row');
+      const input = row?.querySelector('[data-field="foto"]');
+      const preview = row?.querySelector('[data-perangkat-preview]');
+      const nama = row?.querySelector('[data-field="nama"]')?.value || '';
+      if (input) input.value = '';
+      if (preview) preview.textContent = initials(nama);
+      showToast('Foto perangkat dihapus. Klik Simpan pengaturan untuk menerapkan.');
     }
   });
 
   content.addEventListener('change', async (event) => {
-    if (event.target.id !== 'kadesPhotoInput') return;
+    const isKades = event.target.id === 'kadesPhotoInput';
+    const isPerangkat = event.target.matches('[data-perangkat-file]');
+    if (!isKades && !isPerangkat) return;
+
     const file = event.target.files?.[0];
     if (!file) return;
     if (file.size > 5 * 1024 * 1024) {
@@ -1206,17 +1240,27 @@
       event.target.value = '';
       return;
     }
-    const preview = document.getElementById('kadesPhotoPreview');
+
+    const row = isPerangkat ? event.target.closest('.repeat-row') : null;
+    const preview = isKades
+      ? document.getElementById('kadesPhotoPreview')
+      : row?.querySelector('[data-perangkat-preview]');
+    const hidden = isKades
+      ? document.getElementById('v_fotoKades')
+      : row?.querySelector('[data-field="foto"]');
+    const nama = isKades
+      ? document.getElementById('v_kepalaDesa')?.value || ''
+      : row?.querySelector('[data-field="nama"]')?.value || '';
+
     if (preview) preview.innerHTML = `<span>Mengunggah…</span>`;
     try {
       const uploaded = await uploadToCloudinary(file, 'news');
       if (!uploaded?.secureUrl) throw new Error('Unggah foto tidak tersedia. Periksa konfigurasi Cloudinary.');
-      const input = document.getElementById('v_fotoKades');
-      if (input) input.value = uploaded.secureUrl;
-      if (preview) preview.innerHTML = `<img src="${esc(uploaded.secureUrl)}" alt="Foto kepala desa">`;
+      if (hidden) hidden.value = uploaded.secureUrl;
+      if (preview) preview.innerHTML = `<img src="${esc(uploaded.secureUrl)}" alt="Foto ${esc(nama || 'perangkat desa')}">`;
       showToast('Foto terunggah. Klik Simpan pengaturan untuk menerapkan.');
     } catch (error) {
-      if (preview) preview.innerHTML = `<span>${esc(initials(document.getElementById('v_kepalaDesa')?.value || ''))}</span>`;
+      if (preview) preview.textContent = initials(nama);
       showToast(error.message || 'Gagal mengunggah foto.');
     } finally {
       event.target.value = '';
