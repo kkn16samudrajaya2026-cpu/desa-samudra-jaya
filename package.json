@@ -5,6 +5,8 @@
   "description": "Website resmi Desa Samudra Jaya: profil desa, statistik warga, helpdesk verifikasi data, dan panel staff desa.",
   "main": "server.js",
   "scripts": {
+    "build": "node -e \"console.log('Static site: tidak perlu build')\"",
+    "vercel-build": "node -e \"console.log('Static site: tidak perlu build')\"",
     "start": "node server.js",
     "start:lan": "node server.js --host 0.0.0.0",
     "dev": "node --watch server.js",
