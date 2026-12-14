@@ -178,6 +178,11 @@
     return `<span class="avatar ${extraClass}">${esc(initial(name))}</span>`;
   }
 
+  function photoOr(photo, fallback) {
+    const url = String(photo || '').trim();
+    return /^https:\/\//i.test(url) ? url : fallback;
+  }
+
   function showToast(message) {
     if (!toastEl) return;
     toastEl.textContent = message;
@@ -324,7 +329,7 @@
     return `
       <section class="hero">
         <div class="hero-media">
-          <img src="/assets/img/hero.svg" alt="Ilustrasi panorama alam Desa ${esc(name)}">
+          <img src="${esc(photoOr(village.fotoHero, '/assets/img/hero.svg'))}" alt="Panorama Desa ${esc(name)}">
         </div>
         <div class="hero-overlay"></div>
         <div class="container">
@@ -357,7 +362,7 @@
         <div class="container split">
           <div class="split-media">
             <div class="media-frame">
-              <img src="/assets/img/balai-desa.svg" alt="Ilustrasi Balai Desa ${esc(name)}" loading="lazy">
+              <img src="${esc(photoOr(village.fotoSekilas, '/assets/img/balai-desa.svg'))}" alt="Balai Desa ${esc(name)}" loading="lazy">
             </div>
             <div class="media-badge">
               <strong>Sejak 1901</strong>
@@ -380,13 +385,19 @@
 
       <section class="section-sm">
         <div class="container">
+          <div class="section-head quote-head">
+            <span class="eyebrow">Sambutan Kepala Desa</span>
+            <h2>Sapa dari kepala desa kami.</h2>
+            <p>Sebuah sambutan untuk warga dan semua pihak yang bersama membangun Desa ${esc(name)}.</p>
+          </div>
           <div class="quote-card">
             <div class="quote-media">
-              <img src="/assets/img/balai-desa.svg" alt="Kantor Desa ${esc(name)}" loading="lazy">
+              <img src="${esc(photoOr(village.fotoSambutan, '/assets/img/balai-desa.svg'))}" alt="Foto sambutan kepala desa ${esc(name)}" loading="lazy">
             </div>
             <div class="quote-body">
               <div class="quote-mark" aria-hidden="true">“</div>
               <blockquote>${esc(village.sambutan)}</blockquote>
+              <div class="quote-mark quote-mark-end" aria-hidden="true">”</div>
               <div class="quote-person">
                 ${avatarMarkup(village.kepalaDesa, village.fotoKades)}
                 <div>

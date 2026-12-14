@@ -893,13 +893,36 @@
       </div>`;
   }
 
+  function imageField(name, label, value, hint) {
+    const inputId = `${name}Input`;
+    const previewId = `${name}Preview`;
+    return `
+      <div class="photo-field">
+        <div class="photo-preview" id="${previewId}">
+          ${value ? `<img src="${esc(value)}" alt="${esc(label)}">` : icon('image', 26)}
+        </div>
+        <div class="photo-actions">
+          <strong>${esc(label)}</strong>
+          <input type="hidden" id="v_${name}" name="${name}" value="${esc(value || '')}">
+          <div class="photo-buttons">
+            <label class="btn btn-outline btn-sm" for="${inputId}">
+              ${icon('upload', 15)} Unggah foto
+              <input type="file" id="${inputId}" data-image-input data-target="v_${name}" data-preview="${previewId}" data-name="${esc(label)}" accept="image/jpeg,image/png,image/webp" hidden>
+            </label>
+            <button type="button" class="btn btn-ghost btn-sm" data-clear-image data-target="v_${name}" data-preview="${previewId}" data-name="${esc(label)}">Hapus foto</button>
+          </div>
+          <p class="hint">${esc(hint)}</p>
+        </div>
+      </div>`;
+  }
+
   function pengaturanView() {
     const v = state.data.village;
     return `
       <form id="villageForm">
         <div class="hint-box" style="margin:0 0 1rem">
           ${icon('info', 16)}
-          <span><strong>Cara mengubah isi website:</strong> sunting kolom di bawah, lalu klik <strong>Simpan pengaturan</strong>. Sambutan, pengantar, visi, misi, sejarah, batas wilayah, kontak, struktur organisasi, dan foto kepala desa semuanya diatur dari halaman ini dan langsung tampil di halaman publik.</span>
+          <span><strong>Cara mengubah isi website:</strong> sunting kolom di bawah, lalu klik <strong>Simpan pengaturan</strong>. Sambutan, pengantar, visi, misi, sejarah, batas wilayah, kontak, struktur organisasi, dan semua foto (latar beranda, sekilas desa, sambutan, kepala desa, perangkat) diatur dari halaman ini dan langsung tampil di halaman publik.</span>
         </div>
         <div class="admin-card">
           <div class="card-head">
@@ -942,6 +965,14 @@
             ${textArea('visi', 'Visi desa', v.visi, 3)}
             ${textArea('misi', 'Misi desa (satu baris per misi)', (v.misi || []).join('\n'), 5)}
             ${textArea('sejarah', 'Sejarah desa (pisahkan paragraf dengan baris kosong)', v.sejarah, 7)}
+          </div>
+
+          <div class="form-section">
+            <h3>${icon('image', 17)} Foto tampilan beranda</h3>
+            <p>Ganti foto di beranda. Jika dikosongkan, tampilan memakai ilustrasi bawaan. Foto kepala desa diatur di bagian struktur organisasi di bawah.</p>
+            ${imageField('fotoHero', 'Foto latar belakang beranda', v.fotoHero, 'Gambar lebar (lanskap) yang tampil sebagai latar bagian paling atas. JPG, PNG, atau WEBP maksimal 5 MB.')}
+            ${imageField('fotoSekilas', 'Foto sekilas desa', v.fotoSekilas, 'Foto yang tampil di sebelah teks pengantar “Sekilas Desa”. JPG, PNG, atau WEBP maksimal 5 MB.')}
+            ${imageField('fotoSambutan', 'Foto sambutan kepala desa', v.fotoSambutan, 'Foto besar di ruang sambutan kepala desa di beranda. JPG, PNG, atau WEBP maksimal 5 MB.')}
           </div>
 
           <div class="form-section">
@@ -1029,6 +1060,9 @@
       email: value('email'),
       tiktok: value('tiktok'),
       fotoKades: value('fotoKades'),
+      fotoHero: value('fotoHero'),
+      fotoSekilas: value('fotoSekilas'),
+      fotoSambutan: value('fotoSambutan'),
       periode: value('periode'),
       perangkat: [...form.querySelectorAll('[data-kind="perangkat"] .repeat-row')]
         .map((row) => ({
@@ -1225,13 +1259,24 @@
       if (input) input.value = '';
       if (preview) preview.textContent = initials(nama);
       showToast('Foto perangkat dihapus. Klik Simpan pengaturan untuk menerapkan.');
+      return;
+    }
+
+    const clearImage = event.target.closest('[data-clear-image]');
+    if (clearImage) {
+      const input = document.getElementById(clearImage.dataset.target);
+      const preview = document.getElementById(clearImage.dataset.preview);
+      if (input) input.value = '';
+      if (preview) preview.innerHTML = icon('image', 26);
+      showToast(`${clearImage.dataset.name || 'Foto'} dihapus. Klik Simpan pengaturan untuk menerapkan.`);
     }
   });
 
   content.addEventListener('change', async (event) => {
+    const imageInput = event.target.matches('[data-image-input]') ? event.target : null;
     const isKades = event.target.id === 'kadesPhotoInput';
     const isPerangkat = event.target.matches('[data-perangkat-file]');
-    if (!isKades && !isPerangkat) return;
+    if (!imageInput && !isKades && !isPerangkat) return;
 
     const file = event.target.files?.[0];
     if (!file) return;
@@ -1242,15 +1287,21 @@
     }
 
     const row = isPerangkat ? event.target.closest('.repeat-row') : null;
-    const preview = isKades
-      ? document.getElementById('kadesPhotoPreview')
-      : row?.querySelector('[data-perangkat-preview]');
-    const hidden = isKades
-      ? document.getElementById('v_fotoKades')
-      : row?.querySelector('[data-field="foto"]');
-    const nama = isKades
-      ? document.getElementById('v_kepalaDesa')?.value || ''
-      : row?.querySelector('[data-field="nama"]')?.value || '';
+    const preview = imageInput
+      ? document.getElementById(imageInput.dataset.preview)
+      : isKades
+        ? document.getElementById('kadesPhotoPreview')
+        : row?.querySelector('[data-perangkat-preview]');
+    const hidden = imageInput
+      ? document.getElementById(imageInput.dataset.target)
+      : isKades
+        ? document.getElementById('v_fotoKades')
+        : row?.querySelector('[data-field="foto"]');
+    const nama = imageInput
+      ? imageInput.dataset.name || ''
+      : isKades
+        ? document.getElementById('v_kepalaDesa')?.value || ''
+        : row?.querySelector('[data-field="nama"]')?.value || '';
 
     if (preview) preview.innerHTML = `<span>Mengunggah…</span>`;
     try {
@@ -1260,7 +1311,10 @@
       if (preview) preview.innerHTML = `<img src="${esc(uploaded.secureUrl)}" alt="Foto ${esc(nama || 'perangkat desa')}">`;
       showToast('Foto terunggah. Klik Simpan pengaturan untuk menerapkan.');
     } catch (error) {
-      if (preview) preview.textContent = initials(nama);
+      if (preview) {
+        if (imageInput) preview.innerHTML = icon('image', 26);
+        else preview.textContent = initials(nama);
+      }
       showToast(error.message || 'Gagal mengunggah foto.');
     } finally {
       event.target.value = '';
