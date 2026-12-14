@@ -897,11 +897,11 @@ function normalizeStats(input, previous) {
     rt: pick('rt', { max: 1000 }),
     rw: pick('rw', { max: 1000 }),
     luas: pick('luas', { max: 1000000, decimal: true }),
-    usia: input.usia === undefined ? base.usia || [] : normalizeList(input.usia),
-    pendidikan: input.pendidikan === undefined ? base.pendidikan || [] : normalizeList(input.pendidikan),
-    pekerjaan: input.pekerjaan === undefined ? base.pekerjaan || [] : normalizeList(input.pekerjaan),
+    usia: input.usia === undefined ? base.usia || [] : normalizeList(input.usia, 20),
+    pendidikan: input.pendidikan === undefined ? base.pendidikan || [] : normalizeList(input.pendidikan, 20),
+    pekerjaan: input.pekerjaan === undefined ? base.pekerjaan || [] : normalizeList(input.pekerjaan, 20),
     dusun: Array.isArray(input.dusun)
-      ? input.dusun.slice(0, 12).map((d) => ({
+      ? input.dusun.slice(0, 20).map((d) => ({
           nama: String(d?.nama ?? '').trim().slice(0, 60),
           penduduk: toNumber(d?.penduduk),
           kk: toNumber(d?.kk)

@@ -822,9 +822,9 @@
           </div>
 
           <div class="form-section">
-            <h3>${icon('map-pin', 17)} Sebaran per dusun</h3>
-            <p>Jumlah penduduk dan kepala keluarga di setiap dusun.</p>
-            ${repeatGroup('dusun', 'Daftar dusun', stats.dusun, 'dusun')}
+            <h3>${icon('map-pin', 17)} Sebaran per RT/RW</h3>
+            <p>Jumlah penduduk dan kepala keluarga di setiap RT/RW.</p>
+            ${repeatGroup('dusun', 'Daftar RT/RW', stats.dusun, 'dusun')}
           </div>
 
           <div class="form-actions">

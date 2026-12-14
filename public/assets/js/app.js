@@ -285,7 +285,7 @@
       {
         icon: 'chart',
         title: 'Informasi Warga',
-        text: 'Lihat jumlah penduduk, komposisi usia, pendidikan, dan sebaran per dusun.',
+        text: 'Lihat jumlah penduduk, komposisi usia, pendidikan, dan sebaran per RT/RW.',
         href: '/warga',
         cta: 'Lihat data'
       },
@@ -943,13 +943,13 @@
 
           <div class="panel" style="margin-top:1.3rem">
             <div class="panel-head">
-              <div><h3>Sebaran penduduk per dusun</h3><p>Jumlah jiwa dan kepala keluarga di setiap wilayah</p></div>
+              <div><h3>Sebaran penduduk per RT/RW</h3><p>Jumlah jiwa dan kepala keluarga di setiap wilayah</p></div>
               ${icon('map-pin', 18)}
             </div>
             <div class="table-wrap">
               <table class="data-table">
                 <thead>
-                  <tr><th>Dusun</th><th class="num">Penduduk</th><th class="num">KK</th><th>Proporsi</th></tr>
+                  <tr><th>RT / RW</th><th class="num">Penduduk</th><th class="num">KK</th><th>Proporsi</th></tr>
                 </thead>
                 <tbody>
                   ${dusun.length ? dusun.map((d) => {
@@ -965,7 +965,7 @@
                         </span>
                       </td>
                     </tr>`;
-                  }).join('') : '<tr><td colspan="4" class="empty-note">Data dusun belum tersedia.</td></tr>'}
+                  }).join('') : '<tr><td colspan="4" class="empty-note">Data RT/RW belum tersedia.</td></tr>'}
                 </tbody>
               </table>
             </div>
