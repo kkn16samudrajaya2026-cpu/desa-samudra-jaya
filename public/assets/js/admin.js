@@ -504,7 +504,7 @@
 
         ${item.file || item.fileRef ? `<a class="detail-file" href="/api/admin/helpdesk/${encodeURIComponent(item.id)}/file" target="_blank" rel="noopener">${icon('paperclip', 16)} Dokumen pendukung: ${esc(item.fileOriginal || 'Lihat berkas')}</a>` : '<p style="font-size:.78rem;color:var(--muted);margin-bottom:1.1rem">Tidak ada dokumen pendukung yang dilampirkan.</p>'}
 
-        ${item.hasilRef ? `<a class="detail-file" href="/api/admin/helpdesk/${encodeURIComponent(item.id)}/hasil" target="_blank" rel="noopener">${icon('file-text', 16)} File hasil: ${esc(item.hasilOriginal || 'Lihat berkas')}</a>${item.notifiedAt ? `<p style="font-size:.72rem;color:var(--muted);margin-bottom:1rem">Email notifikasi sudah dikirim ${esc(formatDateTime(item.notifiedAt))}.</p>` : ''}` : ''}
+        ${item.hasilRef ? `<a class="detail-file" href="/api/admin/helpdesk/${encodeURIComponent(item.id)}/hasil" target="_blank" rel="noopener">${icon('file-text', 16)} File hasil: ${esc(item.hasilOriginal || 'Lihat berkas')}</a>${item.notifiedAt ? `<p style="font-size:.72rem;color:var(--muted);margin-bottom:.25rem">Email notifikasi sudah dikirim ${esc(formatDateTime(item.notifiedAt))}.</p>` : ''}${item.waNotifiedAt ? `<p style="font-size:.72rem;color:var(--muted);margin-bottom:1rem">Notifikasi WhatsApp sudah dikirim ${esc(formatDateTime(item.waNotifiedAt))}.</p>` : ''}` : ''}
 
         <div class="field" style="margin-top:.4rem">
           <label for="detailHasil">File penyelesaian data warga</label>
@@ -527,6 +527,9 @@
         <p style="margin-top:.8rem;font-size:.72rem;color:var(--muted);line-height:1.5">${config.email?.configured
           ? `Saat status disimpan sebagai <strong>Selesai</strong> dan file hasil tersedia, email otomatis dikirim ke <strong>${esc(item.email || '—')}</strong> berisi tautan unduh dokumen.`
           : 'Layanan email belum dikonfigurasi. Isi RESEND_API_KEY dan MAIL_FROM di Vercel agar warga mendapat notifikasi otomatis.'}</p>
+        <p style="margin-top:.4rem;font-size:.72rem;color:var(--muted);line-height:1.5">${config.whatsapp?.configured
+          ? `Notifikasi WhatsApp otomatis dikirim ke <strong>${esc(item.telepon || '—')}</strong> berisi catatan dan tautan cek status tiket.`
+          : 'Layanan WhatsApp belum dikonfigurasi. Isi FONNTE_TOKEN di Vercel dan hubungkan device di Fonnte agar warga mendapat pesan otomatis.'}</p>
         <p style="margin-top:.4rem;font-size:.72rem;color:var(--muted);line-height:1.5">Status dan catatan juga terlihat oleh pemohon saat mengecek tiket.</p>
       </div>
       <div class="modal-foot">
@@ -565,12 +568,18 @@
         renderTab('helpdesk');
 
         const mail = result.email || {};
+        const wa = result.whatsapp || {};
+        const notes = [];
+        if (mail.ok) notes.push('email terkirim');
+        else if (mail.error) notes.push(`email gagal: ${mail.error}`);
+        if (wa.ok) notes.push('WhatsApp terkirim');
+        else if (wa.error) notes.push(`WhatsApp gagal: ${wa.error}`);
+
         let message = 'Status permohonan berhasil diperbarui.';
-        if (mail.ok) message = 'Status tersimpan. Email notifikasi sudah dikirim ke warga.';
-        else if (status === 'selesai' && !item.hasilRef) {
-          message = 'Status tersimpan. Unggah file hasil agar email notifikasi bisa dikirim.';
-        } else if (mail.error) {
-          message = `Status tersimpan, tetapi email gagal: ${mail.error}`;
+        if (status === 'selesai' && !item.hasilRef) {
+          message = 'Status tersimpan. Unggah file hasil agar notifikasi bisa dikirim.';
+        } else if (notes.length) {
+          message = `Status tersimpan. ${notes.join('; ')}.`;
         }
         showToast(message);
       } catch (error) {
