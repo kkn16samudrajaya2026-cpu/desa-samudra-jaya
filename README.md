@@ -67,8 +67,12 @@ Variabel lingkungan yang didukung:
 | `CLOUDINARY_API_KEY` | – | API key Cloudinary |
 | `CLOUDINARY_API_SECRET` | – | API secret Cloudinary (rahasia) |
 | `CLOUDINARY_FOLDER` | `desa-samudra-jaya` | Folder dasar di Cloudinary |
+| `RESEND_API_KEY` | – | API key Resend untuk email notifikasi dokumen selesai |
+| `MAIL_FROM` | `Desa Samudra Jaya <onboarding@resend.dev>` | Alamat pengirim; domain harus diverifikasi di Resend untuk produksi |
 
 Salin `.env.example` menjadi `.env` untuk pengembangan lokal. Jangan commit `.env`.
+
+Notifikasi email helpdesk dikirim otomatis ketika staff menyimpan permohonan sebagai **Selesai** dan file hasil sudah diunggah. Warga wajib mengisi email saat mengajukan permohonan. Tautan unduh dalam email berlaku 7 hari dan juga tersedia di halaman **Cek status tiket**.
 
 ## Akun staff awal
 

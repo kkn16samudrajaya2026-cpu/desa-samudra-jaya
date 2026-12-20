@@ -1016,12 +1016,12 @@
           <div class="helpdesk-info">
             <span class="eyebrow">Cara mengajukan</span>
             <h2>Satu pintu untuk kebutuhan data kependudukan.</h2>
-            <p>Petugas desa akan memeriksa permohonan Anda dan menghubungi melalui nomor WhatsApp yang dicantumkan. Pastikan data yang diisi sesuai dokumen resmi.</p>
+            <p>Petugas desa akan memeriksa permohonan Anda dan menghubungi melalui nomor WhatsApp yang dicantumkan. Notifikasi saat dokumen selesai dikirim ke email yang Anda daftarkan. Pastikan data yang diisi sesuai dokumen resmi.</p>
 
             <div class="steps">
               <div class="step">
                 <span class="step-num">1</span>
-                <div><strong>Isi formulir &amp; unggah dokumen</strong><p>Sertakan NIK, nomor WhatsApp aktif, alamat, dan dokumen pendukung (opsional).</p></div>
+                <div><strong>Isi formulir &amp; unggah dokumen</strong><p>Sertakan NIK, nomor WhatsApp aktif, email, alamat, dan dokumen pendukung (opsional).</p></div>
               </div>
               <div class="step">
                 <span class="step-num">2</span>
@@ -1073,6 +1073,11 @@
                   <input type="tel" id="telepon" name="telepon" inputmode="tel" maxlength="16" placeholder="08xxxxxxxxxx" autocomplete="tel" required>
                 </div>
                 <div class="field">
+                  <label for="email">Email <span class="req">*</span></label>
+                  <input type="email" id="email" name="email" maxlength="120" autocomplete="email" placeholder="nama@email.com" required>
+                  <span class="hint">Dipakai untuk mengirim notifikasi saat dokumen Anda selesai.</span>
+                </div>
+                <div class="field">
                   <label for="jenis">Jenis layanan <span class="req">*</span></label>
                   <select id="jenis" name="jenis" required>
                     <option value="">Pilih jenis layanan</option>
@@ -1114,7 +1119,7 @@
             <div class="success-card" id="helpdeskSuccess" aria-live="polite">
               <div class="success-icon">${icon('check-circle', 30)}</div>
               <h3>Permohonan terkirim!</h3>
-              <p>Terima kasih. Petugas desa akan memverifikasi permohonan Anda. Simpan nomor tiket berikut:</p>
+              <p>Terima kasih. Petugas desa akan memverifikasi permohonan Anda. Notifikasi dokumen selesai akan dikirim ke email yang Anda daftarkan. Simpan nomor tiket berikut:</p>
               <div class="ticket-box">
                 <strong id="ticketNumber">HD-2026-0000</strong>
                 <button type="button" class="icon-btn" id="copyTicket" aria-label="Salin nomor tiket">${icon('copy', 16)}</button>
@@ -1172,7 +1177,8 @@
             <span>${index === 0 ? formatDate(data.createdAt) : index === doneCount - 1 ? formatDate(data.updatedAt) : '—'}</span>
           </div>`).join('')}
       </div>
-      ${data.note ? `<div class="track-note"><strong>Catatan petugas</strong>${esc(data.note)}</div>` : ''}
+      ${data.hasHasil && data.hasilUrl ? `<div class="track-note" style="margin-top:1rem"><strong>Dokumen penyelesaian siap diunduh</strong><span>${esc(data.hasilName || 'Dokumen hasil verifikasi')}</span><br><a class="btn btn-outline btn-sm" href="${esc(data.hasilUrl)}" style="margin-top:.6rem">Unduh dokumen</a>${data.notifiedAt ? `<br><span style="font-size:.72rem">Notifikasi email dikirim: ${formatDate(data.notifiedAt)}</span>` : ''}</div>` : ''}
+      ${data.note ? `<div class="track-note" style="margin-top:1rem"><strong>Catatan petugas</strong>${esc(data.note)}</div>` : ''}
       <p style="margin-top:1rem;font-size:.78rem;color:var(--muted)">Terakhir diperbarui: ${formatDate(data.updatedAt)}</p>`;
   }
 
@@ -1306,6 +1312,7 @@
       const nama = form.nama.value.trim();
       const nik = form.nik.value.replace(/\D/g, '');
       const telepon = form.telepon.value.replace(/\D/g, '');
+      const email = form.email.value.trim();
       const alamat = form.alamat.value.trim();
       const jenis = form.jenis.value;
       const pesan = form.pesan.value.trim();
@@ -1314,6 +1321,7 @@
       if (nama.length < 3) return setFormAlert('Nama lengkap minimal 3 karakter.');
       if (nik.length !== 16) return setFormAlert('NIK harus terdiri dari 16 digit angka.');
       if (telepon.length < 9 || telepon.length > 15) return setFormAlert('Nomor WhatsApp tidak valid.');
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return setFormAlert('Alamat email tidak valid.');
       if (!alamat) return setFormAlert('Alamat lengkap wajib diisi.');
       if (!jenis) return setFormAlert('Pilih jenis layanan terlebih dahulu.');
       if (pesan.length < 10) return setFormAlert('Detail kebutuhan minimal 10 karakter.');
@@ -1343,6 +1351,7 @@
               nama,
               nik,
               telepon,
+              email,
               alamat,
               jenis,
               pesan,

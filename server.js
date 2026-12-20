@@ -33,6 +33,11 @@ const {
   field,
   filePart
 } = require('./lib/http');
+const {
+  isConfigured: mailConfigured,
+  completionMail,
+  sendMail
+} = require('./lib/mail');
 
 function argValue(flag) {
   const index = process.argv.indexOf(flag);
@@ -192,6 +197,31 @@ function maskName(name) {
     .split(/\s+/)
     .map((part, index) => (index === 0 ? part : `${part.charAt(0).toUpperCase()}.`))
     .join(' ');
+}
+
+/** Tautan unduh dokumen hasil: bertanda tangan dan kedaluwarsa 7 hari. */
+function fileToken(item) {
+  const payload = Buffer.from(
+    JSON.stringify({ id: item.id, exp: Date.now() + 7 * 24 * 60 * 60 * 1000 })
+  ).toString('base64url');
+  const signature = crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
+  return `${payload}.${signature}`;
+}
+
+function fileTokenId(token) {
+  const [payload, signature] = String(token || '').split('.');
+  if (!payload || !signature) return null;
+  const expected = crypto.createHmac('sha256', getSecret()).update(payload).digest('base64url');
+  const given = Buffer.from(signature);
+  const wanted = Buffer.from(expected);
+  if (given.length !== wanted.length || !crypto.timingSafeEqual(given, wanted)) return null;
+  try {
+    const data = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (!data.id || Number(data.exp) < Date.now()) return null;
+    return String(data.id);
+  } catch {
+    return null;
+  }
 }
 
 function digits(value) {
@@ -403,7 +433,8 @@ async function handleApi(req, res, pathname, url, db) {
     return sendJson(res, 200, {
       cloudinary: cloudinaryPublicConfig(),
       maxFile: MAX_FILE,
-      storage: REMOTE ? 'supabase' : 'lokal'
+      storage: REMOTE ? 'supabase' : 'lokal',
+      email: { configured: mailConfigured() }
     });
   }
 
@@ -422,10 +453,10 @@ async function handleApi(req, res, pathname, url, db) {
     }
     const body = await readJson(req);
     const purpose = String(body.purpose || '');
-    if (!['helpdesk', 'news'].includes(purpose)) {
+    if (!['helpdesk', 'news', 'hasil'].includes(purpose)) {
       throw httpError(400, 'Tujuan unggahan tidak dikenali.');
     }
-    if (purpose === 'news') {
+    if (purpose === 'news' || purpose === 'hasil') {
       requireStaff(req, db);
     } else if (!rateLimit(uploadAttempts, getClientIp(req), { max: 12, windowMs: 60 * 60 * 1000 })) {
       throw httpError(429, 'Terlalu banyak unggahan. Coba lagi dalam satu jam.');
@@ -456,8 +487,31 @@ async function handleApi(req, res, pathname, url, db) {
       status: item.status,
       note: item.note,
       createdAt: item.createdAt,
-      updatedAt: item.updatedAt
+      updatedAt: item.updatedAt,
+      hasHasil: Boolean(item.hasilRef),
+      hasilName: item.hasilRef?.original || item.hasilOriginal || null,
+      hasilUrl: item.hasilRef
+        ? `/api/helpdesk/hasil?token=${encodeURIComponent(fileToken(item))}`
+        : null,
+      notifiedAt: item.notifiedAt || null
     });
+  }
+
+  if (pathname === '/api/helpdesk/hasil' && method === 'GET') {
+    const id = fileTokenId(url.searchParams.get('token'));
+    const item = id ? db.helpdesk.find((h) => h.id === id) : null;
+    if (!item || !item.hasilRef) {
+      throw httpError(404, 'Dokumen tidak ditemukan atau tautan sudah kedaluwarsa.');
+    }
+    const location = privateDownloadUrl({
+      publicId: item.hasilRef.publicId,
+      format: item.hasilRef.format,
+      resourceType: item.hasilRef.resourceType,
+      type: item.hasilRef.type || 'authenticated',
+      attachment: true
+    });
+    res.writeHead(302, baseHeaders({ Location: location, 'Cache-Control': 'no-store' }));
+    return res.end();
   }
 
   if (pathname === '/api/helpdesk' && method === 'POST') {
@@ -470,6 +524,7 @@ async function handleApi(req, res, pathname, url, db) {
     let nama;
     let nik;
     let telepon;
+    let email;
     let alamat;
     let jenis;
     let pesan;
@@ -481,6 +536,7 @@ async function handleApi(req, res, pathname, url, db) {
       nama = str(body.nama, 80, 'Nama lengkap', { min: 3 });
       nik = digits(body.nik);
       telepon = digits(body.telepon);
+      email = str(body.email, 120, 'Email', { min: 5 });
       alamat = str(body.alamat, 200, 'Alamat', { min: 5 });
       jenis = str(body.jenis, 80, 'Jenis layanan');
       pesan = str(body.pesan, 1000, 'Detail kebutuhan', { min: 10 });
@@ -494,6 +550,7 @@ async function handleApi(req, res, pathname, url, db) {
       nama = str(field(parts, 'nama'), 80, 'Nama lengkap', { min: 3 });
       nik = digits(field(parts, 'nik'));
       telepon = digits(field(parts, 'telepon'));
+      email = str(field(parts, 'email'), 120, 'Email', { min: 5 });
       alamat = str(field(parts, 'alamat'), 200, 'Alamat', { min: 5 });
       jenis = str(field(parts, 'jenis'), 80, 'Jenis layanan');
       pesan = str(field(parts, 'pesan'), 1000, 'Detail kebutuhan', { min: 10 });
@@ -514,6 +571,9 @@ async function handleApi(req, res, pathname, url, db) {
       if (nik.length !== 16) throw httpError(400, 'NIK harus terdiri dari 16 digit.');
       if (telepon.length < 9 || telepon.length > 15) {
         throw httpError(400, 'Nomor WhatsApp tidak valid.');
+      }
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        throw httpError(400, 'Alamat email tidak valid.');
       }
       if (!JENIS_LAYANAN.has(jenis)) throw httpError(400, 'Jenis layanan tidak dikenali.');
       if (!setuju) throw httpError(400, 'Persetujuan penggunaan data wajib dicentang.');
@@ -539,6 +599,7 @@ async function handleApi(req, res, pathname, url, db) {
       nama,
       nik,
       telepon,
+      email,
       alamat,
       jenis,
       pesan,
@@ -668,11 +729,54 @@ async function handleApi(req, res, pathname, url, db) {
     if (!['baru', 'diproses', 'selesai', 'ditolak'].includes(status)) {
       throw httpError(400, 'Status tidak valid.');
     }
+
+    const hasilFile = body.hasilFile ? await verifiedCloudFile(body.hasilFile, 'hasil') : null;
+    if (hasilFile) {
+      if (item.hasilRef && item.hasilRef.publicId !== hasilFile.publicId) {
+        await deleteCloudinaryAsset({
+          publicId: item.hasilRef.publicId,
+          resourceType: item.hasilRef.resourceType,
+          type: item.hasilRef.type || 'authenticated'
+        });
+      }
+      item.hasilRef = storedHelpdeskFile(hasilFile);
+      item.hasilOriginal = hasilFile.original;
+      item.notifiedAt = null;
+    }
+
     item.status = status;
     item.note = str(body.note, 500, 'Catatan', { required: false });
     item.updatedAt = new Date().toISOString();
     await saveDb(db);
-    return sendJson(res, 200, { ok: true, item, updatedBy: staff.name });
+
+    let emailResult = { ok: false, skipped: true };
+    if (status === 'selesai' && item.hasilRef && item.email && !item.notifiedAt) {
+      if (!mailConfigured()) {
+        emailResult = { ok: false, skipped: true, error: 'Layanan email belum dikonfigurasi.' };
+      } else {
+        const link = PUBLIC_URL
+          ? `${PUBLIC_URL}/api/helpdesk/hasil?token=${encodeURIComponent(fileToken(item))}`
+          : '';
+        emailResult = await sendMail(
+          completionMail({
+            to: item.email,
+            nama: item.nama,
+            ticket: item.ticket,
+            jenis: item.jenis,
+            link,
+            note: item.note,
+            villageName: db.village.nama,
+            publicUrl: PUBLIC_URL
+          })
+        );
+        if (emailResult.ok) {
+          item.notifiedAt = new Date().toISOString();
+          await saveDb(db);
+        }
+      }
+    }
+
+    return sendJson(res, 200, { ok: true, item, updatedBy: staff.name, email: emailResult });
   }
 
   if (pathname === '/api/admin/news' && method === 'POST') {
@@ -738,6 +842,22 @@ async function handleApi(req, res, pathname, url, db) {
     const name = path.basename(item.file);
     if (!isSafeUploadName(name)) throw httpError(400, 'Nama berkas tidak valid.');
     return serveFile(res, path.join(HELPDESK_UPLOAD_DIR, name), { downloadName: name });
+  }
+
+  const hasilMatch = /^\/api\/admin\/helpdesk\/([^/]+)\/hasil$/.exec(pathname);
+  if (hasilMatch && method === 'GET') {
+    const item = db.helpdesk.find((h) => h.id === hasilMatch[1]);
+    if (!item) throw httpError(404, 'Permohonan tidak ditemukan.');
+    if (!item.hasilRef) throw httpError(404, 'Belum ada dokumen hasil.');
+    const location = privateDownloadUrl({
+      publicId: item.hasilRef.publicId,
+      format: item.hasilRef.format,
+      resourceType: item.hasilRef.resourceType,
+      type: item.hasilRef.type || 'authenticated',
+      attachment: true
+    });
+    res.writeHead(302, baseHeaders({ Location: location, 'Cache-Control': 'no-store' }));
+    return res.end();
   }
 
   const fileMatch = /^\/api\/admin\/files\/([^/]+)$/.exec(pathname);

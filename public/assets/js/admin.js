@@ -481,9 +481,10 @@
     if (tbody) tbody.innerHTML = helpdeskRows(filteredHelpdesk());
   }
 
-  function openHelpdeskDetail(id) {
+  async function openHelpdeskDetail(id) {
     const item = state.data.helpdesk.find((h) => h.id === id);
     if (!item) return;
+    const config = await getPublicConfig();
 
     openModal(`
       ${modalHead(`Permohonan ${item.ticket}`, `${item.nama} · diajukan ${formatDateTime(item.createdAt)}`)}
@@ -492,6 +493,7 @@
           <div class="detail-item"><span>Nama pemohon</span><strong>${esc(item.nama)}</strong></div>
           <div class="detail-item"><span>NIK</span><strong>${esc(item.nik)}</strong></div>
           <div class="detail-item"><span>Nomor WhatsApp</span><strong><a href="https://wa.me/${esc(String(item.telepon).replace(/\D/g, '').replace(/^0/, '62'))}" target="_blank" rel="noopener">${esc(item.telepon)}</a></strong></div>
+          <div class="detail-item"><span>Email</span><strong>${esc(item.email || '—')}</strong></div>
           <div class="detail-item"><span>Jenis layanan</span><strong>${esc(item.jenis)}</strong></div>
           <div class="detail-item"><span>Alamat</span><strong>${esc(item.alamat)}</strong></div>
           <div class="detail-item"><span>Status saat ini</span><strong><span class="status-pill ${STATUS[item.status]?.cls || ''}">${esc(STATUS[item.status]?.label || item.status)}</span></strong></div>
@@ -500,9 +502,17 @@
         <div class="detail-item" style="margin-bottom:.4rem"><span>Detail kebutuhan</span></div>
         <div class="detail-message">${esc(item.pesan)}</div>
 
-        ${item.file || item.fileRef ? `<a class="detail-file" href="/api/admin/helpdesk/${encodeURIComponent(item.id)}/file" target="_blank" rel="noopener">${icon('paperclip', 16)} ${esc(item.fileOriginal || 'Lihat dokumen pendukung')}</a>` : '<p style="font-size:.78rem;color:var(--muted);margin-bottom:1.1rem">Tidak ada dokumen yang dilampirkan.</p>'}
+        ${item.file || item.fileRef ? `<a class="detail-file" href="/api/admin/helpdesk/${encodeURIComponent(item.id)}/file" target="_blank" rel="noopener">${icon('paperclip', 16)} Dokumen pendukung: ${esc(item.fileOriginal || 'Lihat berkas')}</a>` : '<p style="font-size:.78rem;color:var(--muted);margin-bottom:1.1rem">Tidak ada dokumen pendukung yang dilampirkan.</p>'}
 
-        <div class="form-row two">
+        ${item.hasilRef ? `<a class="detail-file" href="/api/admin/helpdesk/${encodeURIComponent(item.id)}/hasil" target="_blank" rel="noopener">${icon('file-text', 16)} File hasil: ${esc(item.hasilOriginal || 'Lihat berkas')}</a>${item.notifiedAt ? `<p style="font-size:.72rem;color:var(--muted);margin-bottom:1rem">Email notifikasi sudah dikirim ${esc(formatDateTime(item.notifiedAt))}.</p>` : ''}` : ''}
+
+        <div class="field" style="margin-top:.4rem">
+          <label for="detailHasil">File penyelesaian data warga</label>
+          <input class="file-input" type="file" id="detailHasil" accept=".jpg,.jpeg,.png,.webp,.pdf,image/jpeg,image/png,image/webp,application/pdf">
+          <span style="display:block;margin-top:.35rem;font-size:.7rem;color:var(--muted)">${item.hasilRef ? 'Sudah ada file hasil. Pilih berkas baru untuk menggantinya.' : 'PDF atau gambar, maksimal 5 MB.'}</span>
+        </div>
+
+        <div class="form-row two" style="margin-top:1rem">
           <div class="field">
             <label for="detailStatus">Perbarui status</label>
             <select id="detailStatus">
@@ -514,7 +524,10 @@
             <input type="text" id="detailNote" maxlength="500" value="${esc(item.note || '')}" placeholder="Contoh: Data sudah diperbarui.">
           </div>
         </div>
-        <p style="margin-top:.8rem;font-size:.72rem;color:var(--muted);line-height:1.5">Status dan catatan akan terlihat oleh pemohon saat mengecek tiket.</p>
+        <p style="margin-top:.8rem;font-size:.72rem;color:var(--muted);line-height:1.5">${config.email?.configured
+          ? `Saat status disimpan sebagai <strong>Selesai</strong> dan file hasil tersedia, email otomatis dikirim ke <strong>${esc(item.email || '—')}</strong> berisi tautan unduh dokumen.`
+          : 'Layanan email belum dikonfigurasi. Isi RESEND_API_KEY dan MAIL_FROM di Vercel agar warga mendapat notifikasi otomatis.'}</p>
+        <p style="margin-top:.4rem;font-size:.72rem;color:var(--muted);line-height:1.5">Status dan catatan juga terlihat oleh pemohon saat mengecek tiket.</p>
       </div>
       <div class="modal-foot">
         <button type="button" class="btn btn-outline" data-close-modal>Batal</button>
@@ -525,18 +538,41 @@
     saveBtn.addEventListener('click', async () => {
       saveBtn.disabled = true;
       const original = saveBtn.innerHTML;
-      saveBtn.innerHTML = 'Menyimpan…';
+      const status = document.getElementById('detailStatus').value;
       try {
+        const hasilInput = document.getElementById('detailHasil');
+        const hasilFileInput = hasilInput?.files?.[0];
+        let hasilFile = null;
+        if (hasilFileInput) {
+          if (hasilFileInput.size > 5 * 1024 * 1024) {
+            throw new Error('Ukuran file hasil maksimal 5 MB.');
+          }
+          saveBtn.innerHTML = 'Mengunggah file…';
+          hasilFile = await uploadToCloudinary(hasilFileInput, 'hasil');
+          if (!hasilFile) throw new Error('Cloudinary belum dikonfigurasi, file hasil belum bisa diunggah.');
+        }
+
+        saveBtn.innerHTML = 'Menyimpan…';
         const result = await api(`/api/admin/helpdesk/${encodeURIComponent(item.id)}`, jsonOptions('PATCH', {
-          status: document.getElementById('detailStatus').value,
-          note: document.getElementById('detailNote').value
+          status,
+          note: document.getElementById('detailNote').value,
+          hasilFile
         }));
         Object.assign(item, result.item);
         state.data.summary = { ...state.data.summary, ...counts() };
         updateBadge();
         closeModal();
         renderTab('helpdesk');
-        showToast('Status permohonan berhasil diperbarui.');
+
+        const mail = result.email || {};
+        let message = 'Status permohonan berhasil diperbarui.';
+        if (mail.ok) message = 'Status tersimpan. Email notifikasi sudah dikirim ke warga.';
+        else if (status === 'selesai' && !item.hasilRef) {
+          message = 'Status tersimpan. Unggah file hasil agar email notifikasi bisa dikirim.';
+        } else if (mail.error) {
+          message = `Status tersimpan, tetapi email gagal: ${mail.error}`;
+        }
+        showToast(message);
       } catch (error) {
         showToast(error.message);
       } finally {
