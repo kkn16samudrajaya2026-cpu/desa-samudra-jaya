@@ -67,16 +67,16 @@ Variabel lingkungan yang didukung:
 | `CLOUDINARY_API_KEY` | – | API key Cloudinary |
 | `CLOUDINARY_API_SECRET` | – | API secret Cloudinary (rahasia) |
 | `CLOUDINARY_FOLDER` | `desa-samudra-jaya` | Folder dasar di Cloudinary |
-| `RESEND_API_KEY` | – | API key Resend untuk email notifikasi dokumen selesai |
-| `MAIL_FROM` | `Desa Samudra Jaya <onboarding@resend.dev>` | Alamat pengirim; domain harus diverifikasi di Resend untuk produksi |
-| `FONNTE_TOKEN` | – | Account token Fonnte untuk notifikasi WhatsApp dokumen selesai |
-| `FONNTE_API_URL` | `https://api.fonnte.com/send` | Khusus uji lokal dengan server tiruan |
+| `SMTP_HOST` | `smtp.gmail.com` | Host SMTP |
+| `SMTP_PORT` | `465` | Port SMTP |
+| `SMTP_SECURE` | `true` | `true` untuk port 465 |
+| `SMTP_USER` | – | Email Gmail pengirim |
+| `SMTP_PASS` | – | App Password Gmail (16 karakter), bukan sandi login biasa |
+| `MAIL_FROM` | nilai `SMTP_USER` | Nama/alamat pengirim yang tampil ke warga |
 
 Salin `.env.example` menjadi `.env` untuk pengembangan lokal. Jangan commit `.env`.
 
-Notifikasi **email dan WhatsApp** helpdesk dikirim otomatis ketika staff menyimpan permohonan sebagai **Selesai** dan file hasil sudah diunggah. Warga wajib mengisi email dan nomor WhatsApp saat mengajukan permohonan. Tautan unduh dalam email berlaku 7 hari dan juga tersedia di halaman **Cek status tiket**; pesan WhatsApp berisi catatan petugas dan tautan cek status. Status pengiriman tiap kanal tersimpan terpisah (`notifiedAt` dan `waNotifiedAt`) dan direset bila file hasil diganti, sehingga pesan tidak terkirim dua kali untuk berkas yang sama.
-
-Untuk WhatsApp, selain `FONNTE_TOKEN`, satu device harus terhubung di **Fonnte → Device** (scan QR memakai nomor pengirim). Akun trial Fonnte umumnya hanya bisa mengirim ke nomor yang terdaftar; untuk pengiriman ke semua warga, gunakan paket/device yang sesuai.
+Notifikasi email helpdesk dikirim otomatis ketika staff menyimpan permohonan sebagai **Selesai** dan file hasil sudah diunggah. Warga wajib mengisi email saat mengajukan permohonan. Tautan unduh dalam email berlaku 7 hari dan juga tersedia di halaman **Cek status tiket**. Email dikirim lewat SMTP (disarankan Gmail + App Password) sehingga bisa masuk ke email warga mana pun.
 
 ## Akun staff awal
 

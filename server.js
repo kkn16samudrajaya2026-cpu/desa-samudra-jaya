@@ -38,11 +38,7 @@ const {
   completionMail,
   sendMail
 } = require('./lib/mail');
-const {
-  isConfigured: waConfigured,
-  completionMessage,
-  sendText: sendWaText
-} = require('./lib/wa');
+
 
 function argValue(flag) {
   const index = process.argv.indexOf(flag);
@@ -439,8 +435,7 @@ async function handleApi(req, res, pathname, url, db) {
       cloudinary: cloudinaryPublicConfig(),
       maxFile: MAX_FILE,
       storage: REMOTE ? 'supabase' : 'lokal',
-      email: { configured: mailConfigured() },
-      whatsapp: { configured: waConfigured() }
+      email: { configured: mailConfigured() }
     });
   }
 
@@ -748,7 +743,6 @@ async function handleApi(req, res, pathname, url, db) {
       item.hasilRef = storedHelpdeskFile(hasilFile);
       item.hasilOriginal = hasilFile.original;
       item.notifiedAt = null;
-      item.waNotifiedAt = null;
     }
 
     item.status = status;
@@ -757,65 +751,33 @@ async function handleApi(req, res, pathname, url, db) {
     await saveDb(db);
 
     let emailResult = { ok: false, skipped: true };
-    let waResult = { ok: false, skipped: true };
-    if (status === 'selesai' && item.hasilRef) {
-      const link = PUBLIC_URL
-        ? `${PUBLIC_URL}/api/helpdesk/hasil?token=${encodeURIComponent(fileToken(item))}`
-        : '';
-      if (item.email && !item.notifiedAt) {
-        if (!mailConfigured()) {
-          emailResult = { ok: false, skipped: true, error: 'Layanan email belum dikonfigurasi.' };
-        } else {
-          emailResult = await sendMail(
-            completionMail({
-              to: item.email,
-              nama: item.nama,
-              ticket: item.ticket,
-              jenis: item.jenis,
-              link,
-              note: item.note,
-              villageName: db.village.nama,
-              publicUrl: PUBLIC_URL
-            })
-          );
-          if (emailResult.ok) {
-            item.notifiedAt = new Date().toISOString();
-            await saveDb(db);
-          }
-        }
-      }
-
-      if (item.telepon && !item.waNotifiedAt) {
-        if (!waConfigured()) {
-          waResult = { ok: false, skipped: true, error: 'Layanan WhatsApp belum dikonfigurasi.' };
-        } else {
-          waResult = await sendWaText({
-            to: item.telepon,
-            message: completionMessage({
-              nama: item.nama,
-              ticket: item.ticket,
-              jenis: item.jenis,
-              link,
-              note: item.note,
-              villageName: db.village.nama,
-              publicUrl: PUBLIC_URL
-            })
-          });
-          if (waResult.ok) {
-            item.waNotifiedAt = new Date().toISOString();
-            await saveDb(db);
-          }
+    if (status === 'selesai' && item.hasilRef && item.email && !item.notifiedAt) {
+      if (!mailConfigured()) {
+        emailResult = { ok: false, skipped: true, error: 'Layanan email belum dikonfigurasi.' };
+      } else {
+        const link = PUBLIC_URL
+          ? `${PUBLIC_URL}/api/helpdesk/hasil?token=${encodeURIComponent(fileToken(item))}`
+          : '';
+        emailResult = await sendMail(
+          completionMail({
+            to: item.email,
+            nama: item.nama,
+            ticket: item.ticket,
+            jenis: item.jenis,
+            link,
+            note: item.note,
+            villageName: db.village.nama,
+            publicUrl: PUBLIC_URL
+          })
+        );
+        if (emailResult.ok) {
+          item.notifiedAt = new Date().toISOString();
+          await saveDb(db);
         }
       }
     }
 
-    return sendJson(res, 200, {
-      ok: true,
-      item,
-      updatedBy: staff.name,
-      email: emailResult,
-      whatsapp: waResult
-    });
+    return sendJson(res, 200, { ok: true, item, updatedBy: staff.name, email: emailResult });
   }
 
   if (pathname === '/api/admin/news' && method === 'POST') {
