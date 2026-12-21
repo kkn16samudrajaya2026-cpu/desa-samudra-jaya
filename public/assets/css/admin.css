@@ -41,6 +41,8 @@ body.admin-body {
   width: 40px;
   height: 40px;
   border-radius: 12px;
+  object-fit: cover;
+  background: #fff;
   flex: none;
 }
 
